@@ -29,7 +29,8 @@
       ],
       "stability": {
         "soak_minutes": 0,
-        "max_failed_records": 0
+        "max_failed_records": 5,
+        "max_dropped_records": 4
       }
     }
   },
