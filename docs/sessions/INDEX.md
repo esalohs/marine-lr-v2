@@ -2,6 +2,7 @@
 
 One line per session summary, newest first (written by the wave integrator).
 
+* 2026-12-16 · wave d3 · session 23 · Design and Gate 1 review package · edit · pass · [2026-12-16_wd3-23-design-package.md](2026-12-16_wd3-23-design-package.md)
 * 2026-12-16 · wave d2 · session 22 · Cross-system join proofs · edit · pass · [2026-12-16_wd2-22-join-proofs.md](2026-12-16_wd2-22-join-proofs.md)
 * 2026-12-16 · wave d2 · session 04 · Deep EDA · edit · pass · [2026-12-16_wd2-04-deep-eda.md](2026-12-16_wd2-04-deep-eda.md)
 * 2026-12-16 · wave d1 · session 21 · Reconciliation control profiling · edit · pass · [2026-12-16_wd1-21-control-profiling.md](2026-12-16_wd1-21-control-profiling.md)
