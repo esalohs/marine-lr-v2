@@ -2,6 +2,7 @@
 
 One line per session summary, newest first (written by the wave integrator).
 
+* 2026-12-16 · wave d6 · session 25 · Deploy and run the pipeline, fix until stable · converge · pass · [2026-12-16_wd6-25-pipeline-converge-rerun.md](2026-12-16_wd6-25-pipeline-converge-rerun.md)
 * 2026-12-16 · wave d6 · session 25 · Deploy and run the pipeline, fix until stable · converge · blocked · [2026-12-16_wd6-25-pipeline-converge.md](2026-12-16_wd6-25-pipeline-converge.md)
 * 2026-12-16 · wave d5 · session 24 · Author the transform and published pipeline · edit · pass · [2026-12-16_wd5-24-pipeline-authoring.md](2026-12-16_wd5-24-pipeline-authoring.md)
 * 2026-12-16 · wave d4 · session G1 · Record Gate 1 answers · edit · pass · [2026-12-16_wd4-G1-record-gate1-answers.md](2026-12-16_wd4-G1-record-gate1-answers.md)
