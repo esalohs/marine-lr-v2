@@ -2,5 +2,9 @@
 
 One line per session summary, newest first (written by the wave integrator).
 
+* 2026-12-16 · wave d1 · session 21 · Reconciliation control profiling · edit · pass · [2026-12-16_wd1-21-control-profiling.md](2026-12-16_wd1-21-control-profiling.md)
+* 2026-12-16 · wave d1 · session 20 · Source inventory and scope proposal · edit · pass · [2026-12-16_wd1-20-source-scope.md](2026-12-16_wd1-20-source-scope.md)
+* 2026-12-16 · wave d1 · session 03 · Supplemental context · edit · pass · [2026-12-16_wd1-03-supplemental-context.md](2026-12-16_wd1-03-supplemental-context.md)
+* 2026-12-16 · wave d1 · session 02 · Domain research · edit · pass · [2026-12-16_wd1-02-domain-research.md](2026-12-16_wd1-02-domain-research.md)
 * 2026-12-16 · wave d0 · session 01 · Inputs check (re-validate, run 722153674521064) · edit · pass · [2026-12-16_wd0-01-inputs-check-revalidate.md](2026-12-16_wd0-01-inputs-check-revalidate.md)
 * 2026-12-16 · wave d0 · session 01 · Inputs check · edit · pass · [2026-12-16_wd0-01-inputs-check.md](2026-12-16_wd0-01-inputs-check.md)
