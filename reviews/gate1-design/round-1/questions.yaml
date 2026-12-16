@@ -1,200 +1,257 @@
-# Gate 1 (design review) answer sheet, round 1. Evidence: README.md in this folder.
-# Fill in every `answer` (and `note` when you answer `other` or want to explain), then `sign_off`.
-# Dates are quoted strings ("YYYY-MM-DD").
 version: 1
 gate: design
 round: 1
-build_run_id: "722153674521064"
-created: "2026-12-16"
+build_run_id: '722153674521064'
+created: '2026-12-16'
 readme: README.md
-reviewers: [ethan.lee@databricks.com]
+reviewers:
+- ethan.lee@databricks.com
 questions:
-  - id: source_table_scope
-    type: confirm_list
-    question: Which source tables should the pipeline read?
-    context: Proposed by session 20 from the two declared schemas. include = read by the pipeline.
-    evidence: README.md#source-table-scope
-    affects: [docs/design/pipeline_design.md, data-pipelines]
-    items:
-      - {value: crb_we_di_uat.published.claim_policy, recommended: include, reason: "Policy register incl. nil-claim policies; bridges claims to PAS policy (219 rows)", answer: null}
-      - {value: crb_we_di_uat.published.loss_claims, recommended: include, reason: "Claim header with client, policy, location and dates (223 rows)", answer: null}
-      - {value: crb_we_di_uat.published.loss_claims_financial_detail, recommended: include, reason: "Native-currency claim amounts; reproduces the control exactly (447 rows)", answer: null}
-      - {value: crb_we_di_uat.raw.pas_policy, recommended: include, reason: "Only premium source (219 rows)", answer: null}
-      - {value: crb_we_di_uat.raw.client_party, recommended: include, reason: "Client dimension; party_id is the control client_id (48 rows)", answer: null}
-      - {value: crb_we_di_uat.raw.fx_rates, recommended: include, reason: "Only FX source for USD (30,312 rows)", answer: null}
-      - {value: crb_we_di_uat.raw.eclipse_loss, recommended: include, reason: "Location label and general average text only (4,553 rows)", answer: null}
-      - {value: crb_we_di_uat.published.claims_stats_claim_lines, recommended: exclude, reason: "Report-shaped duplicate of financial detail", answer: null}
-      - {value: crb_we_di_uat.published.claims_stats_policy_summary, recommended: exclude, reason: "USD-only report table; cross-check only", answer: null}
-      - {value: crb_we_di_uat.published.contract_check_results, recommended: exclude, reason: "Upstream run evidence", answer: null}
-      - {value: crb_we_di_uat.published.test_results, recommended: exclude, reason: "Upstream test evidence", answer: null}
-      - {value: crb_we_di_uat.published.report_parse_results, recommended: exclude, reason: "Parsed-PDF cache", answer: null}
-    add: []
-
-  - id: failed_join_eclipse_loss_to_client_party
-    type: finding
-    question: Accept that the design never joins Eclipse to client_party on the global party id?
-    finding: "Join eclipse_loss_to_client_party (GlobalClientId = global_party_id) failed: many_to_many, global_party_id is not unique (47 distinct over 48 rows; 1001 maps to 2 parties), so up to 342 Eclipse rows match 2 parties. The design takes the client from loss_claims.client_party_id = client_party.party_id (0 orphans) instead."
-    evidence: README.md#joins
-    recommended: accept
-    affects: [transform.claim, transform.client]
-    answer: null
-
-  - id: eclipse_unmatched_claims
-    type: finding
-    question: Accept leaving out the 4 Eclipse claims that are not in the published claim model?
-    finding: "4 broker claim numbers (82 Eclipse movement rows; EUR, GBP, USD; Open and Closed) have no row in published.loss_claims. The control also leaves them out (220/220 keys match without them). The design quarantines them in transform.eclipse_claim_attributes_quarantine."
-    evidence: README.md#eclipse-unmatched-claims
-    recommended: accept
-    affects: [transform.eclipse_claim_attributes]
-    answer: null
-
-  - id: conveyance_source
-    type: choice
-    question: What should 'conveyance' mean in the loss ratio by conveyance?
-    context: No vessel, voyage or conveyance column exists. The loss location (2 values) is the only proxy.
-    evidence: README.md#conveyance
-    options:
-      - risk_location_label
-      - omit_conveyance_until_data_provided
-      - other
-    recommended: risk_location_label
-    affects: [transform.claim, published.fact_claim_financial]
-    answer: null
-    note: null
-
-  - id: conveyance_data
-    type: data_gap
-    question: Can the vessel / voyage (conveyance) for each policy or claim be provided?
-    context: Needed to group claims by conveyance as the domain requires; today only a 2-value location exists.
-    evidence: README.md#conveyance
-    owner: "Claims and policy sources data owner (Eclipse claims / PAS policy admin): ethan.lee@databricks.com"
-    request: "A table or file keyed by broker_claim_number (or policy_number) with conveyance type (vessel, voyage, storage location), vessel name or IMO number, and voyage from/to, for the 223 published claims."
-    affects: [transform.claim, published.fact_claim_financial]
-    answer: null
-    location: null
-
-  - id: general_average_rule
-    type: choice
-    question: Which rule marks a claim as general average?
-    context: No coded flag exists. The text appears on 1 claim (92,000.00 USD incurred) in every place it occurs.
-    evidence: README.md#general-average
-    options:
-      - description_text_published_or_eclipse
-      - claim_lines_interest_only
-      - wait_for_coded_flag
-      - other
-    recommended: description_text_published_or_eclipse
-    affects: [transform.claim, published.fact_claim_financial, published.fact_policy_loss_ratio]
-    answer: null
-    note: null
-
-  - id: recoveries_basis
-    type: choice
-    question: What does 'net of recoveries' subtract from gross incurred?
-    context: Every recovery column is 0 today, so net equals gross whichever rule is chosen.
-    evidence: README.md#recoveries
-    options:
-      - booked_recoveries_published_recovered_total
-      - booked_plus_estimated_recoveries_eclipse
-      - other
-    recommended: booked_recoveries_published_recovered_total
-    affects: [transform.claim_financial, published.fact_claim_financial, published.fact_policy_loss_ratio]
-    answer: null
-    note: null
-
-  - id: premium_basis
-    type: choice
-    question: Which premium is the loss ratio denominator until earned or final adjusted premium is available?
-    context: The only premium is pas_policy.gross_premium (USD, one amount per policy, 136,000,000.00 total); no earned, deposit or adjusted premium exists.
-    evidence: README.md#premium-basis
-    options:
-      - gross_premium_as_written_premium
-      - wait_for_earned_premium
-      - other
-    recommended: gross_premium_as_written_premium
-    affects: [transform.policy, published.dim_policy, published.fact_policy_loss_ratio]
-    answer: null
-    note: null
-
-  - id: earned_premium_data
-    type: data_gap
-    question: Can earned premium, or deposit and final adjusted premium, be provided per policy?
-    context: The domain context defines the loss ratio over earned premium; open covers adjust against declared values at year end.
-    evidence: README.md#premium-basis
-    owner: "Claims and policy sources data owner (PAS policy admin): ethan.lee@databricks.com"
-    request: "Per policy_number (219 policies): earned premium to the 2026-12-10 valuation, or deposit premium and final adjusted premium with the adjustment status, in original currency with currency_code."
-    affects: [transform.policy, published.dim_policy, published.fact_policy_loss_ratio]
-    answer: null
-    location: null
-
-  - id: original_currency_loss_ratio
-    type: choice
-    question: How should the loss ratio be shown 'in original currency'?
-    context: Claims are in USD, GBP and EUR; premium is USD only.
-    evidence: README.md#original-currency
-    options:
-      - original_currency_amounts_usd_ratio_only
-      - convert_premium_to_claim_currency
-      - other
-    recommended: original_currency_amounts_usd_ratio_only
-    affects: [published.fact_claim_financial, published.fact_policy_loss_ratio]
-    answer: null
-    note: null
-
-  - id: fx_rate_type
-    type: choice
-    question: Which FX rate type converts claim amounts to USD?
-    context: Total USD incurred differs by at most 13,898 across the 4 types; ECLIPSE reproduces the upstream report table.
-    evidence: README.md#fx-conversion
-    options: [ECLIPSE, CLOSE, AVG, CRRNT]
-    recommended: ECLIPSE
-    affects: [transform.fx_rate, published.fact_claim_financial, published.dim_policy]
-    answer: null
-    note: null
-
-  - id: fx_conversion_date
-    type: choice
-    question: Which date picks the FX rate?
-    context: Valuation date 2026-12-10 uses the latest rate on or before it (2026-11-30); the transaction date needs the Eclipse movement path.
-    evidence: README.md#fx-conversion
-    options:
-      - valuation_date
-      - transaction_date
-      - other
-    recommended: valuation_date
-    affects: [published.fact_claim_financial]
-    answer: null
-    note: null
-
-  - id: underwriting_year_rule
-    type: choice
-    question: How is the underwriting year derived?
-    context: No column exists; year of inception matches the control on 220 of 220 keys.
-    evidence: README.md#underwriting-year
-    options:
-      - year_of_policy_inception
-      - other
-    recommended: year_of_policy_inception
-    affects: [transform.policy, published.dim_policy, published.fact_claim_financial]
-    answer: null
-    note: null
-
-  - id: nil_claim_policy_client
-    type: choice
-    question: Which client do the 10 nil-claim policies belong to in loss ratio by client?
-    context: They hold 5,000,000.00 USD premium and have no client id in any included table.
-    evidence: README.md#nil-claim-policies
-    options:
-      - unassigned
-      - match_pas_insured_name_to_client_party_name
-      - other
-    recommended: unassigned
-    affects: [published.fact_policy_loss_ratio]
-    answer: null
-    note: null
-
+- id: source_table_scope
+  type: confirm_list
+  question: Which source tables should the pipeline read?
+  context: Proposed by session 20 from the two declared schemas. include = read by the pipeline.
+  evidence: README.md#source-table-scope
+  affects:
+  - docs/design/pipeline_design.md
+  - data-pipelines
+  items:
+  - value: crb_we_di_uat.published.claim_policy
+    recommended: include
+    reason: Policy register incl. nil-claim policies; bridges claims to PAS policy (219 rows)
+    answer: include
+  - value: crb_we_di_uat.published.loss_claims
+    recommended: include
+    reason: Claim header with client, policy, location and dates (223 rows)
+    answer: include
+  - value: crb_we_di_uat.published.loss_claims_financial_detail
+    recommended: include
+    reason: Native-currency claim amounts; reproduces the control exactly (447 rows)
+    answer: include
+  - value: crb_we_di_uat.raw.pas_policy
+    recommended: include
+    reason: Only premium source (219 rows)
+    answer: include
+  - value: crb_we_di_uat.raw.client_party
+    recommended: include
+    reason: Client dimension; party_id is the control client_id (48 rows)
+    answer: include
+  - value: crb_we_di_uat.raw.fx_rates
+    recommended: include
+    reason: Only FX source for USD (30,312 rows)
+    answer: include
+  - value: crb_we_di_uat.raw.eclipse_loss
+    recommended: include
+    reason: Location label and general average text only (4,553 rows)
+    answer: include
+  - value: crb_we_di_uat.published.claims_stats_claim_lines
+    recommended: exclude
+    reason: Report-shaped duplicate of financial detail
+    answer: exclude
+  - value: crb_we_di_uat.published.claims_stats_policy_summary
+    recommended: exclude
+    reason: USD-only report table; cross-check only
+    answer: exclude
+  - value: crb_we_di_uat.published.contract_check_results
+    recommended: exclude
+    reason: Upstream run evidence
+    answer: exclude
+  - value: crb_we_di_uat.published.test_results
+    recommended: exclude
+    reason: Upstream test evidence
+    answer: exclude
+  - value: crb_we_di_uat.published.report_parse_results
+    recommended: exclude
+    reason: Parsed-PDF cache
+    answer: exclude
+  add: []
+- id: failed_join_eclipse_loss_to_client_party
+  type: finding
+  question: Accept that the design never joins Eclipse to client_party on the global party id?
+  finding: 'Join eclipse_loss_to_client_party (GlobalClientId = global_party_id) failed: many_to_many, global_party_id is not unique (47 distinct over 48 rows; 1001 maps to 2 parties), so up to 342 Eclipse
+    rows match 2 parties. The design takes the client from loss_claims.client_party_id = client_party.party_id (0 orphans) instead.'
+  evidence: README.md#joins
+  recommended: accept
+  affects:
+  - transform.claim
+  - transform.client
+  answer: accept
+- id: eclipse_unmatched_claims
+  type: finding
+  question: Accept leaving out the 4 Eclipse claims that are not in the published claim model?
+  finding: 4 broker claim numbers (82 Eclipse movement rows; EUR, GBP, USD; Open and Closed) have no row in published.loss_claims. The control also leaves them out (220/220 keys match without them). The
+    design quarantines them in transform.eclipse_claim_attributes_quarantine.
+  evidence: README.md#eclipse-unmatched-claims
+  recommended: accept
+  affects:
+  - transform.eclipse_claim_attributes
+  answer: accept
+- id: conveyance_source
+  type: choice
+  question: What should 'conveyance' mean in the loss ratio by conveyance?
+  context: No vessel, voyage or conveyance column exists. The loss location (2 values) is the only proxy.
+  evidence: README.md#conveyance
+  options:
+  - risk_location_label
+  - omit_conveyance_until_data_provided
+  - other
+  recommended: risk_location_label
+  affects:
+  - transform.claim
+  - published.fact_claim_financial
+  answer: risk_location_label
+  note: null
+- id: conveyance_data
+  type: data_gap
+  question: Can the vessel / voyage (conveyance) for each policy or claim be provided?
+  context: Needed to group claims by conveyance as the domain requires; today only a 2-value location exists.
+  evidence: README.md#conveyance
+  owner: 'Claims and policy sources data owner (Eclipse claims / PAS policy admin): ethan.lee@databricks.com'
+  request: A table or file keyed by broker_claim_number (or policy_number) with conveyance type (vessel, voyage, storage location), vessel name or IMO number, and voyage from/to, for the 223 published claims.
+  affects:
+  - transform.claim
+  - published.fact_claim_financial
+  answer: proceed_without
+  location: null
+- id: general_average_rule
+  type: choice
+  question: Which rule marks a claim as general average?
+  context: No coded flag exists. The text appears on 1 claim (92,000.00 USD incurred) in every place it occurs.
+  evidence: README.md#general-average
+  options:
+  - description_text_published_or_eclipse
+  - claim_lines_interest_only
+  - wait_for_coded_flag
+  - other
+  recommended: description_text_published_or_eclipse
+  affects:
+  - transform.claim
+  - published.fact_claim_financial
+  - published.fact_policy_loss_ratio
+  answer: description_text_published_or_eclipse
+  note: null
+- id: recoveries_basis
+  type: choice
+  question: What does 'net of recoveries' subtract from gross incurred?
+  context: Every recovery column is 0 today, so net equals gross whichever rule is chosen.
+  evidence: README.md#recoveries
+  options:
+  - booked_recoveries_published_recovered_total
+  - booked_plus_estimated_recoveries_eclipse
+  - other
+  recommended: booked_recoveries_published_recovered_total
+  affects:
+  - transform.claim_financial
+  - published.fact_claim_financial
+  - published.fact_policy_loss_ratio
+  answer: booked_recoveries_published_recovered_total
+  note: null
+- id: premium_basis
+  type: choice
+  question: Which premium is the loss ratio denominator until earned or final adjusted premium is available?
+  context: The only premium is pas_policy.gross_premium (USD, one amount per policy, 136,000,000.00 total); no earned, deposit or adjusted premium exists.
+  evidence: README.md#premium-basis
+  options:
+  - gross_premium_as_written_premium
+  - wait_for_earned_premium
+  - other
+  recommended: gross_premium_as_written_premium
+  affects:
+  - transform.policy
+  - published.dim_policy
+  - published.fact_policy_loss_ratio
+  answer: gross_premium_as_written_premium
+  note: null
+- id: earned_premium_data
+  type: data_gap
+  question: Can earned premium, or deposit and final adjusted premium, be provided per policy?
+  context: The domain context defines the loss ratio over earned premium; open covers adjust against declared values at year end.
+  evidence: README.md#premium-basis
+  owner: 'Claims and policy sources data owner (PAS policy admin): ethan.lee@databricks.com'
+  request: 'Per policy_number (219 policies): earned premium to the 2026-12-10 valuation, or deposit premium and final adjusted premium with the adjustment status, in original currency with currency_code.'
+  affects:
+  - transform.policy
+  - published.dim_policy
+  - published.fact_policy_loss_ratio
+  answer: proceed_without
+  location: null
+- id: original_currency_loss_ratio
+  type: choice
+  question: How should the loss ratio be shown 'in original currency'?
+  context: Claims are in USD, GBP and EUR; premium is USD only.
+  evidence: README.md#original-currency
+  options:
+  - original_currency_amounts_usd_ratio_only
+  - convert_premium_to_claim_currency
+  - other
+  recommended: original_currency_amounts_usd_ratio_only
+  affects:
+  - published.fact_claim_financial
+  - published.fact_policy_loss_ratio
+  answer: original_currency_amounts_usd_ratio_only
+  note: null
+- id: fx_rate_type
+  type: choice
+  question: Which FX rate type converts claim amounts to USD?
+  context: Total USD incurred differs by at most 13,898 across the 4 types; ECLIPSE reproduces the upstream report table.
+  evidence: README.md#fx-conversion
+  options:
+  - ECLIPSE
+  - CLOSE
+  - AVG
+  - CRRNT
+  recommended: ECLIPSE
+  affects:
+  - transform.fx_rate
+  - published.fact_claim_financial
+  - published.dim_policy
+  answer: ECLIPSE
+  note: null
+- id: fx_conversion_date
+  type: choice
+  question: Which date picks the FX rate?
+  context: Valuation date 2026-12-10 uses the latest rate on or before it (2026-11-30); the transaction date needs the Eclipse movement path.
+  evidence: README.md#fx-conversion
+  options:
+  - valuation_date
+  - transaction_date
+  - other
+  recommended: valuation_date
+  affects:
+  - published.fact_claim_financial
+  answer: valuation_date
+  note: null
+- id: underwriting_year_rule
+  type: choice
+  question: How is the underwriting year derived?
+  context: No column exists; year of inception matches the control on 220 of 220 keys.
+  evidence: README.md#underwriting-year
+  options:
+  - year_of_policy_inception
+  - other
+  recommended: year_of_policy_inception
+  affects:
+  - transform.policy
+  - published.dim_policy
+  - published.fact_claim_financial
+  answer: year_of_policy_inception
+  note: null
+- id: nil_claim_policy_client
+  type: choice
+  question: Which client do the 10 nil-claim policies belong to in loss ratio by client?
+  context: They hold 5,000,000.00 USD premium and have no client id in any included table.
+  evidence: README.md#nil-claim-policies
+  options:
+  - unassigned
+  - match_pas_insured_name_to_client_party_name
+  - other
+  recommended: unassigned
+  affects:
+  - published.fact_policy_loss_ratio
+  answer: unassigned
+  note: null
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  comment: 'Test run: accepted all recommendations; conveyance and earned premium data not provided yet.'
