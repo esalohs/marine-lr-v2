@@ -1,0 +1,184 @@
+{
+  "passed": false,
+  "waves": [
+    {
+      "wave": "d0",
+      "gate_task": "wd0_gate",
+      "sync_task_state": "SUCCESS",
+      "task_state": "SUCCESS",
+      "result": "fail",
+      "problems": [
+        "gate status='fail': Local commit 2266274 (wave(d0): 01) made on genie-build-marine_lr_v2 but NOT pushed: CLI git push blocked by runner safety check and API push-only returned PERMISSION_DENIED (install the Databricks GitHub app on esalohs/marine-lr-v2 or link a credential with access), then push the local commit and repair this task."
+      ]
+    },
+    {
+      "wave": "d1",
+      "gate_task": "wd1_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "d2",
+      "gate_task": "wd2_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "d3",
+      "gate_task": "wd3_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "d4",
+      "gate_task": "wd4_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "d5",
+      "gate_task": "wd5_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "d6",
+      "gate_task": "wd6_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "d7",
+      "gate_task": "wd7_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "d8",
+      "gate_task": "wd8_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "2",
+      "gate_task": "w2_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "3",
+      "gate_task": "w3_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "4",
+      "gate_task": "w4_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "5",
+      "gate_task": "w5_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "6",
+      "gate_task": "w6_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "7",
+      "gate_task": "w7_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "8",
+      "gate_task": "w8_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "9",
+      "gate_task": "w9_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "10",
+      "gate_task": "w10_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "11",
+      "gate_task": "w11_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "12",
+      "gate_task": "w12_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "13",
+      "gate_task": "w13_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "14",
+      "gate_task": "w14_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "a1",
+      "gate_task": "wa1_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    },
+    {
+      "wave": "a2",
+      "gate_task": "wa2_gate",
+      "sync_task_state": "EXCLUDED",
+      "task_state": "EXCLUDED",
+      "result": "excluded"
+    }
+  ],
+  "failed": [
+    "d0"
+  ],
+  "checked": 1,
+  "api_used": true,
+  "disabled": [],
+  "warning": false,
+  "message": "BUILD_FAILED: 1 wave gate(s) failed: d0\nwave d0:\n  - gate status='fail': Local commit 2266274 (wave(d0): 01) made on genie-build-marine_lr_v2 but NOT pushed: CLI git push blocked by runner safety check and API push-only returned PERMISSION_DENIED (install the Databricks GitHub app on esalohs/marine-lr-v2 or link a credential with access), then push the local commit and repair this task.\nFix the cause, then repair from wd0_integrate (or wd0_sessions / wd0_gate; wd0_sync if a fix was pushed to the branch) with rerun_dependent_tasks; see docs/prompts/repair-failed-wave.md"
+}

@@ -1,0 +1,17 @@
+{
+  "wave": "d0",
+  "status": "fail",
+  "commit_sha": "226627445e0c7f3f414f91d4ffe05d85bff8015e",
+  "runtime": {},
+  "sessions": {
+    "01": {
+      "outcome": "complete",
+      "conversation_id": "4013021511563467",
+      "iteration_run_id": 899088546957257,
+      "continuation": 0
+    }
+  },
+  "problems": [
+    "gate status='fail': Local commit 2266274 (wave(d0): 01) made on genie-build-marine_lr_v2 but NOT pushed: CLI git push blocked by runner safety check and API push-only returned PERMISSION_DENIED (install the Databricks GitHub app on esalohs/marine-lr-v2 or link a credential with access), then push the local commit and repair this task."
+  ]
+}

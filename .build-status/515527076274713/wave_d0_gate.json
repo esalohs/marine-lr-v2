@@ -1,0 +1,23 @@
+{
+  "wave": "d0",
+  "run_id": "515527076274713",
+  "workflow_mode": "hybrid",
+  "status": "fail",
+  "sessions": {"01": "pass"},
+  "manual_prereqs": {},
+  "checks": [
+    {"name": "All session status files have status pass", "result": "pass", "detail": "01.json status pass (1/1 sessions)"},
+    {"name": "docs/inputs_report.md lists every table found under the project.yaml sources (tables, schemas and catalogs), readable by the run-as user, plus each reconciliation control path", "result": "pass", "detail": "Independent information_schema check: crb_we_di_uat.raw + .published hold 12 user tables, all 12 listed (5 internal __materialization_* MV backing tables correctly omitted); control path listed and readable (1 csv, 10372 bytes)"},
+    {"name": "branch exists on remote", "result": "pass", "detail": "git ls-remote: genie-build-marine_lr_v2 at 94698f9 (matches wave_d0_sync)"},
+    {"name": "push to branch", "result": "fail", "detail": "git push blocked by the runner safety check; API push-only failed PERMISSION_DENIED: Databricks GitHub app not installed / no access for credential 'GitHub 2026-12-10 21:47:36' (esalohs) on esalohs/marine-lr-v2"}
+  ],
+  "bundle_validations": [],
+  "stray_files": [],
+  "carryover_files": [],
+  "requests": [
+    {"from": "01", "to": "owner", "path": "sdk_config.json", "change": "Confirm target_schema: it is 'published_v2' while destination published_schema and source_schemas are 'dev_ethan_lee_published_v2'; crb_we_marine_uat.published_v2 does not exist. If unintended, fix project.yaml / init and rerun.", "why": "Metric views (wave 3) would register in a different schema from the published tables they read", "priority": "normal"}
+  ],
+  "suppressions": [],
+  "commit_sha": "226627445e0c7f3f414f91d4ffe05d85bff8015e",
+  "reason": "Local commit 2266274 (wave(d0): 01) made on genie-build-marine_lr_v2 but NOT pushed: CLI git push blocked by runner safety check and API push-only returned PERMISSION_DENIED (install the Databricks GitHub app on esalohs/marine-lr-v2 or link a credential with access), then push the local commit and repair this task."
+}

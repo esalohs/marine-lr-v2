@@ -1,0 +1,24 @@
+{
+  "session_id": "01",
+  "wave": "d0",
+  "run_id": "515527076274713",
+  "mode": "edit",
+  "status": "pass",
+  "summary_file": "docs/sessions/2026-12-16_wd0-01-inputs-check.md",
+  "files_changed": ["docs/inputs_report.md"],
+  "assets_changed": [],
+  "checks": [
+    {"name": "branch is genie-build-marine_lr_v2", "result": "pass", "detail": ".git/HEAD and wave_d0_sync"},
+    {"name": "validate_config(sdk_config.json)", "result": "pass", "detail": "0 errors, 0 warnings; SDK 0.1.4 from released wheel"},
+    {"name": "six SDK skills in skill list", "result": "pass", "detail": ""},
+    {"name": "expand_tables + check_access on de_sources", "result": "pass", "detail": "12 tables, 0 access problems, all readable via SELECT LIMIT 1"},
+    {"name": "inputs_report lists every expanded table and all sections", "result": "pass", "detail": "12/12"},
+    {"name": "control paths readable", "result": "pass", "detail": "client_incurred_claims: 1 csv, 220 rows, header matches keys/measures"},
+    {"name": "destination schemas exist or creatable", "result": "pass", "detail": "both missing, creatable (build user owns crb_we_marine_uat)"},
+    {"name": "access problems none", "result": "pass", "detail": ""}
+  ],
+  "assumptions": ["Catalog ownership by the run-as user implies USE CATALOG and CREATE SCHEMA"],
+  "requests": [{"from": "01", "to": "owner", "path": "sdk_config.json", "change": "Confirm target_schema: it is 'published_v2' while destination published_schema and source_schemas are 'dev_ethan_lee_published_v2'; crb_we_marine_uat.published_v2 does not exist. If unintended, fix project.yaml / init and rerun.", "why": "Metric views (wave 3) would register in a different schema from the published tables they read", "priority": "normal"}],
+  "progress": {"done": ["branch checked", "config validated", "sources expanded and access checked", "controls and destination checked", "inputs_report written"], "next": "", "attempt": null},
+  "blocking": ""
+}
