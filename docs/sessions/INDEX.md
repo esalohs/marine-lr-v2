@@ -2,6 +2,7 @@
 
 One line per session summary, newest first (written by the wave integrator).
 
+* 2026-12-16 · wave d5 · session 24 · Author the transform and published pipeline · edit · pass · [2026-12-16_wd5-24-pipeline-authoring.md](2026-12-16_wd5-24-pipeline-authoring.md)
 * 2026-12-16 · wave d4 · session G1 · Record Gate 1 answers · edit · pass · [2026-12-16_wd4-G1-record-gate1-answers.md](2026-12-16_wd4-G1-record-gate1-answers.md)
 * 2026-12-16 · wave d4 · session G1 · Record Gate 1 answers · edit · blocked · [2026-12-16_wd4-G1-record-gate1.md](2026-12-16_wd4-G1-record-gate1.md)
 * 2026-12-16 · wave d3 · session 23 · Design and Gate 1 review package · edit · pass · [2026-12-16_wd3-23-design-package.md](2026-12-16_wd3-23-design-package.md)

@@ -1,0 +1,19 @@
+resources:
+  pipelines:
+    de_pipeline:
+      name: marine_lr_v2_pipeline
+      # Default publishing mode: transform tables land in the default schema below,
+      # published tables are created with fully qualified names in ${var.published_schema}.
+      catalog: ${var.catalog}
+      schema: ${var.transform_schema}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      libraries:
+        - glob:
+            include: ../src/transformations/**
+      configuration:
+        catalog: ${var.catalog}
+        published_schema: ${var.published_schema}
+        source_catalog: ${var.source_catalog}
+        fx_rate_type: ${var.fx_rate_type}

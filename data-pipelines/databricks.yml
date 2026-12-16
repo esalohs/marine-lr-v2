@@ -1,0 +1,32 @@
+# Lakeflow Spark Declarative Pipeline bundle for marine_lr_v2 (marine_cargo_loss_ratio).
+# Builds the transform and published tables of docs/design/pipeline_design.md (Gate 1 round 1).
+# Catalog and schema names are bundle variables: each target sets its own, nothing is hard-coded
+# in the pipeline source.
+bundle:
+  name: marine_lr_v2_data_pipelines
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Destination catalog for the transform and published tables.
+  transform_schema:
+    description: Destination schema for the transform tables and quarantine tables (pipeline default schema).
+  published_schema:
+    description: Destination schema for the published tables.
+  source_catalog:
+    description: Catalog holding the source schemas raw and published.
+  fx_rate_type:
+    description: FX rate type used for USD conversion (Gate 1 fx_rate_type).
+    default: ECLIPSE
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: crb_we_marine_uat
+      transform_schema: dev_ethan_lee_transform_v2
+      published_schema: dev_ethan_lee_published_v2
+      source_catalog: crb_we_di_uat
