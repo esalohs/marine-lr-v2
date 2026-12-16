@@ -2,6 +2,7 @@
 
 One line per session summary, newest first (written by the wave integrator).
 
+* 2026-12-16 · wave d8 · session G2 · Record Gate 2 answers · edit · blocked · [2026-12-16_wd8-G2-record-gate2.md](2026-12-16_wd8-G2-record-gate2.md)
 * 2026-12-16 · wave d7 · session 28 · Profile the published tables for the semantic layer · edit · pass · [2026-12-16_wd7-28-profile-published.md](2026-12-16_wd7-28-profile-published.md)
 * 2026-12-16 · wave d7 · session 26 · Reconcile against controls; Gate 2 review package · edit · pass · [2026-12-16_wd7-26-reconciliation.md](2026-12-16_wd7-26-reconciliation.md)
 * 2026-12-16 · wave d6 · session 25 · Deploy and run the pipeline, fix until stable · converge · pass · [2026-12-16_wd6-25-pipeline-converge-rerun.md](2026-12-16_wd6-25-pipeline-converge-rerun.md)
