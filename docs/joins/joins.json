@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "project": "marine_lr_v2",
+  "produced_by": {"session": "22", "run_id": "722153674521064", "written_at": "2026-12-16T00:00:00Z"},
+  "tables": [
+    {"id": "crb_we_di_uat.published.claim_policy", "system": "Claims and policy sources", "layer": "source", "role": "dimension", "grain": "One row per PAS policy", "primary_key": ["claim_policy_id"], "row_count": 219},
+    {"id": "crb_we_di_uat.published.loss_claims", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "One row per claim", "primary_key": ["claim_id"], "row_count": 223},
+    {"id": "crb_we_di_uat.published.loss_claims_financial_detail", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "One row per claim financial detail (claim, participation, currency)", "primary_key": ["loss_claims_financial_detail_id"], "row_count": 447},
+    {"id": "crb_we_di_uat.raw.pas_policy", "system": "Claims and policy sources", "layer": "source", "role": "dimension", "grain": "One row per policy", "primary_key": ["policy_id"], "row_count": 219},
+    {"id": "crb_we_di_uat.raw.client_party", "system": "Claims and policy sources", "layer": "source", "role": "dimension", "grain": "One row per party", "primary_key": ["party_id"], "row_count": 48},
+    {"id": "crb_we_di_uat.raw.fx_rates", "system": "Claims and policy sources", "layer": "source", "role": "reference", "grain": "One row per currency, rate type and effective date", "primary_key": ["currency_code", "rate_type", "effective_date"], "row_count": 30312},
+    {"id": "crb_we_di_uat.raw.eclipse_loss", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "One row per Eclipse loss movement", "primary_key": ["LossId"], "row_count": 4553}
+  ],
+  "joins": []
+}
