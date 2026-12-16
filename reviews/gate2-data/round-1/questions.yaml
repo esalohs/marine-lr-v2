@@ -1,0 +1,16 @@
+version: 1
+gate: data
+round: 1
+build_run_id: '247035117893071'
+created: '2026-12-16'
+readme: README.md
+reviewers:
+- ethan.lee@databricks.com
+# No mismatch on the authoritative control and no expectation rejection above the design
+# (see README.md#reconciliation and README.md#expectations), so there are no findings this round.
+questions: []
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null
