@@ -1,0 +1,139 @@
+# Ledger of answered questions (decisions.schema.json). Written by the build; append only.
+version: 1
+decisions:
+- id: source_table_scope
+  question: Which source tables should the pipeline read?
+  answer:
+  - crb_we_di_uat.published.claim_policy
+  - crb_we_di_uat.published.loss_claims
+  - crb_we_di_uat.published.loss_claims_financial_detail
+  - crb_we_di_uat.raw.pas_policy
+  - crb_we_di_uat.raw.client_party
+  - crb_we_di_uat.raw.fx_rates
+  - crb_we_di_uat.raw.eclipse_loss
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - docs/design/pipeline_design.md
+  - data-pipelines
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: failed_join_eclipse_loss_to_client_party
+  question: Accept that the design never joins Eclipse to client_party on the global party id?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.claim
+  - transform.client
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: eclipse_unmatched_claims
+  question: Accept leaving out the 4 Eclipse claims that are not in the published claim model?
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.eclipse_claim_attributes
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: conveyance_source
+  question: What should 'conveyance' mean in the loss ratio by conveyance?
+  answer: risk_location_label
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.claim
+  - published.fact_claim_financial
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: conveyance_data
+  question: Can the vessel / voyage (conveyance) for each policy or claim be provided?
+  answer: proceed_without
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.claim
+  - published.fact_claim_financial
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: general_average_rule
+  question: Which rule marks a claim as general average?
+  answer: description_text_published_or_eclipse
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.claim
+  - published.fact_claim_financial
+  - published.fact_policy_loss_ratio
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: recoveries_basis
+  question: What does 'net of recoveries' subtract from gross incurred?
+  answer: booked_recoveries_published_recovered_total
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.claim_financial
+  - published.fact_claim_financial
+  - published.fact_policy_loss_ratio
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: premium_basis
+  question: Which premium is the loss ratio denominator until earned or final adjusted premium is available?
+  answer: gross_premium_as_written_premium
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.policy
+  - published.dim_policy
+  - published.fact_policy_loss_ratio
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: earned_premium_data
+  question: Can earned premium, or deposit and final adjusted premium, be provided per policy?
+  answer: proceed_without
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.policy
+  - published.dim_policy
+  - published.fact_policy_loss_ratio
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: original_currency_loss_ratio
+  question: How should the loss ratio be shown 'in original currency'?
+  answer: original_currency_amounts_usd_ratio_only
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - published.fact_claim_financial
+  - published.fact_policy_loss_ratio
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: fx_rate_type
+  question: Which FX rate type converts claim amounts to USD?
+  answer: ECLIPSE
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.fx_rate
+  - published.fact_claim_financial
+  - published.dim_policy
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: fx_conversion_date
+  question: Which date picks the FX rate?
+  answer: valuation_date
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - published.fact_claim_financial
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: underwriting_year_rule
+  question: How is the underwriting year derived?
+  answer: year_of_policy_inception
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - transform.policy
+  - published.dim_policy
+  - published.fact_claim_financial
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
+- id: nil_claim_policy_client
+  question: Which client do the 10 nil-claim policies belong to in loss ratio by client?
+  answer: unassigned
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-16'
+  affects:
+  - published.fact_policy_loss_ratio
+  source: {kind: review, gate: design, round: 1, file: reviews/gate1-design/round-1/questions.yaml}
