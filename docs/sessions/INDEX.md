@@ -2,6 +2,7 @@
 
 One line per session summary, newest first (written by the wave integrator).
 
+* 2026-12-18 · wave 3 · session 06 · Metric View Registration & Smoke Tests · edit · pass · [2026-12-18_w3-06-metric-view-registration-rerun.md](2026-12-18_w3-06-metric-view-registration-rerun.md)
 * 2026-12-18 · wave 3 · session 06 · Metric View Registration & Smoke Tests · edit · blocked · [2026-12-18_w3-06-metric-view-registration.md](2026-12-18_w3-06-metric-view-registration.md)
 * 2026-12-18 · wave 2 · session 05 · Metric View YAML Synthesis · edit · pass · [2026-12-18_w2-05-metric-view-synthesis.md](2026-12-18_w2-05-metric-view-synthesis.md)
 * 2026-12-18 · wave d8 · session G2 · Record Gate 2 answers · edit · pass · [2026-12-18_wd8-G2-record-gate2.md](2026-12-18_wd8-G2-record-gate2.md)
