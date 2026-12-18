@@ -23,8 +23,8 @@ questions:
   affects:
   - docs/tuning/benchmark/group_a.yml
   - mv_marine_cargo_loss_ratio_claim_financials
-  answer: null
-  note: null
+  answer: per_currency_totals
+  note: Consistent with Gate 1 (original-currency amounts per currency, USD for ratios); a single sum across EUR, GBP and USD is not meaningful.
 - id: zero_vs_null_convention
   type: choice
   question: Should a measure with no matching rows show 0 or NULL?
@@ -38,8 +38,8 @@ questions:
   recommended: counts_zero_other_values_null
   affects:
   - docs/tuning/benchmark/cross_view.yml
-  answer: null
-  note: null
+  answer: counts_zero_other_values_null
+  note: Matches what tuning plans 03-05 settled on.
 - id: unrequested_columns_rule
   type: choice
   question: Should a result that differs only by columns the question does not name count as a miss?
@@ -53,8 +53,8 @@ questions:
   affects:
   - docs/tuning/benchmark/cross_view.yml
   - docs/tuning/benchmark/group_b.yml
-  answer: null
-  note: null
+  answer: not_a_miss
+  note: Grade on the columns the question names; extra columns are fine if the shared values match.
 - id: outstanding_reserve_view
   type: choice
   question: Which view should answer outstanding reserve by underwriting year?
@@ -68,8 +68,8 @@ questions:
   affects:
   - docs/tuning/benchmark/group_a.yml
   - docs/tuning/benchmark/group_b.yml
-  answer: null
-  note: null
+  answer: either_view
+  note: Both views carry outstanding reserve by UW year; the benchmark should accept either if the values reconcile.
 - id: benchmark_x_003
   type: finding
   question: 'x-003 (premium beside incurred on Canada to Finland by UW year): fix the benchmark or accept the failure?'
@@ -78,7 +78,7 @@ questions:
   recommended: investigate
   affects:
   - docs/tuning/benchmark/cross_view.yml
-  answer: null
+  answer: fix
 - id: benchmark_x_006
   type: finding
   question: 'x-006 (loss ratio on policies with an open claim): fix the benchmark or accept the failure?'
@@ -87,7 +87,7 @@ questions:
   recommended: fix
   affects:
   - docs/tuning/benchmark/cross_view.yml
-  answer: null
+  answer: fix
 - id: benchmark_x_007
   type: finding
   question: 'x-007 (premium and loss ratio on general average policies): fix the benchmark or accept the failure?'
@@ -96,7 +96,7 @@ questions:
   recommended: fix
   affects:
   - docs/tuning/benchmark/cross_view.yml
-  answer: null
+  answer: fix
 - id: benchmark_x_009
   type: finding
   question: 'x-009 (premium and loss ratio on policies with a Canada to Finland claim): fix the benchmark or accept the failure?'
@@ -105,7 +105,7 @@ questions:
   recommended: fix
   affects:
   - docs/tuning/benchmark/cross_view.yml
-  answer: null
+  answer: fix
 - id: benchmark_x_027
   type: finding
   question: 'x-027 (open claims: policy expiry and reserve): fix the benchmark or accept the failure?'
@@ -114,7 +114,7 @@ questions:
   recommended: fix
   affects:
   - docs/tuning/benchmark/cross_view.yml
-  answer: null
+  answer: fix
 - id: benchmark_x_036
   type: finding
   question: 'x-036 (2026 policies: loss ratio and claim count): fix the benchmark or accept the failure?'
@@ -123,7 +123,7 @@ questions:
   recommended: fix
   affects:
   - docs/tuning/benchmark/cross_view.yml
-  answer: null
+  answer: fix
 - id: benchmark_x_041
   type: finding
   question: 'x-041 (net incurred policy totals vs claim detail by UW year): fix the benchmark or accept the failure?'
@@ -132,7 +132,7 @@ questions:
   recommended: fix
   affects:
   - docs/tuning/benchmark/cross_view.yml
-  answer: null
+  answer: fix
 - id: benchmark_b_014
   type: finding
   question: 'b-014 (loss ratio by client party id): fix the benchmark or accept the failure?'
@@ -141,7 +141,7 @@ questions:
   recommended: investigate
   affects:
   - docs/tuning/benchmark/group_b.yml
-  answer: null
+  answer: accept
 - id: benchmark_a_022
   type: finding
   question: 'a-022 (outstanding reserve trend by UW year, claim-detail view expected): fix the benchmark or accept the failure?'
@@ -150,7 +150,7 @@ questions:
   recommended: investigate
   affects:
   - docs/tuning/benchmark/group_a.yml
-  answer: null
+  answer: fix
 - id: benchmark_b_032
   type: finding
   question: 'b-032 (OS by UW year, policy-totals view expected): fix the benchmark or accept the failure?'
@@ -159,7 +159,7 @@ questions:
   recommended: investigate
   affects:
   - docs/tuning/benchmark/group_b.yml
-  answer: null
+  answer: fix
 - id: report_r2_t06_broker_office
   type: finding
   question: 'Report simulation r2-t06 (claims booked to broker offices): fix in a later build or accept?'
@@ -168,15 +168,15 @@ questions:
   recommended: fix
   affects:
   - mv_marine_cargo_loss_ratio_claim_financials
-  answer: null
+  answer: fix
 - id: other_changes
   type: free_text
   question: Anything else you want changed before accepting the build?
   evidence: README.md#assets
   required: false
-  answer: null
+  answer: UC Pages are still DRAFT; publish them after client data review.
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-18'
+  comment: Accepted on development data. Benchmark fixes (x-003, x-006/007/009/027/036/041, a-022, b-032) and r2-t06 go to the next build with a new baseline.
