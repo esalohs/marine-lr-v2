@@ -1,0 +1,182 @@
+version: 1
+gate: acceptance
+round: 1
+build_run_id: '232485549581409'
+created: '2026-12-18'
+readme: README.md
+reviewers:
+- ethan.lee@databricks.com
+# Development data: benchmark and report-simulation scores are build checks, not client results.
+# finding answers for benchmark defects: fix = correct the benchmark (new baseline), accept = keep it and accept the failure.
+questions:
+- id: a_043_total_without_currency_split
+  type: choice
+  question: 'a-043: what should "total gross incurred in original currency, without splitting by currency" return?'
+  context: The benchmark expects one sum across EUR, GBP and USD amounts; the agent grouped by Currency Code. Gate 1 chose original-currency amounts per currency, USD for ratios.
+  evidence: README.md#ambiguity
+  options:
+  - raw_sum_across_currencies
+  - per_currency_totals
+  - usd_total
+  - other
+  recommended: per_currency_totals
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  - mv_marine_cargo_loss_ratio_claim_financials
+  answer: null
+  note: null
+- id: zero_vs_null_convention
+  type: choice
+  question: Should a measure with no matching rows show 0 or NULL?
+  context: Drives x-003. Tuning plans 03-05 settled on claim counts 0 and other claim-detail values NULL.
+  evidence: README.md#benchmark-defects
+  options:
+  - counts_zero_other_values_null
+  - zero_for_all_values
+  - null_for_all_values
+  - other
+  recommended: counts_zero_other_values_null
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  answer: null
+  note: null
+- id: unrequested_columns_rule
+  type: choice
+  question: Should a result that differs only by columns the question does not name count as a miss?
+  context: Drives x-006, x-007, x-009, x-027, x-036, x-041 and b-014; values in the shared columns match.
+  evidence: README.md#benchmark-defects
+  options:
+  - not_a_miss
+  - strict_column_match
+  - other
+  recommended: not_a_miss
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  - docs/tuning/benchmark/group_b.yml
+  answer: null
+  note: null
+- id: outstanding_reserve_view
+  type: choice
+  question: Which view should answer outstanding reserve by underwriting year?
+  context: a-022 expects the claim-detail view, b-032 the policy-totals view; the two expectations conflict. No recommendation, the tuning evidence goes both ways.
+  evidence: README.md#benchmark-defects
+  options:
+  - claim_detail_view
+  - policy_totals_view
+  - either_view
+  - other
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  - docs/tuning/benchmark/group_b.yml
+  answer: null
+  note: null
+- id: benchmark_x_003
+  type: finding
+  question: 'x-003 (premium beside incurred on Canada to Finland by UW year): fix the benchmark or accept the failure?'
+  finding: Differs from the expected result only on the 0 vs NULL convention; not tunable without an owner decision.
+  evidence: README.md#benchmark-defects
+  recommended: investigate
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  answer: null
+- id: benchmark_x_006
+  type: finding
+  question: 'x-006 (loss ratio on policies with an open claim): fix the benchmark or accept the failure?'
+  finding: Filter and shared values correct; differs only by premium / policy count columns the question does not name.
+  evidence: README.md#benchmark-defects
+  recommended: fix
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  answer: null
+- id: benchmark_x_007
+  type: finding
+  question: 'x-007 (premium and loss ratio on general average policies): fix the benchmark or accept the failure?'
+  finding: Column-only difference; an expected column the question does not name is missing.
+  evidence: README.md#benchmark-defects
+  recommended: fix
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  answer: null
+- id: benchmark_x_009
+  type: finding
+  question: 'x-009 (premium and loss ratio on policies with a Canada to Finland claim): fix the benchmark or accept the failure?'
+  finding: Column-only difference.
+  evidence: README.md#benchmark-defects
+  recommended: fix
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  answer: null
+- id: benchmark_x_027
+  type: finding
+  question: 'x-027 (open claims: policy expiry and reserve): fix the benchmark or accept the failure?'
+  finding: Policy, expiry and reserve match; only the expected open-claim count column is missing.
+  evidence: README.md#benchmark-defects
+  recommended: fix
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  answer: null
+- id: benchmark_x_036
+  type: finding
+  question: 'x-036 (2026 policies: loss ratio and claim count): fix the benchmark or accept the failure?'
+  finding: Column-only difference.
+  evidence: README.md#benchmark-defects
+  recommended: fix
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  answer: null
+- id: benchmark_x_041
+  type: finding
+  question: 'x-041 (net incurred policy totals vs claim detail by UW year): fix the benchmark or accept the failure?'
+  finding: Differs by unrequested columns.
+  evidence: README.md#benchmark-defects
+  recommended: fix
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  answer: null
+- id: benchmark_b_014
+  type: finding
+  question: 'b-014 (loss ratio by client party id): fix the benchmark or accept the failure?'
+  finding: The agent added an unrequested Client Name column and a Client Party ID IS NOT NULL filter; passed in iteration 5.
+  evidence: README.md#benchmark-defects
+  recommended: investigate
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  answer: null
+- id: benchmark_a_022
+  type: finding
+  question: 'a-022 (outstanding reserve trend by UW year, claim-detail view expected): fix the benchmark or accept the failure?'
+  finding: Conflicts with b-032 on which view answers outstanding reserve by UW year; settle with outstanding_reserve_view.
+  evidence: README.md#benchmark-defects
+  recommended: investigate
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  answer: null
+- id: benchmark_b_032
+  type: finding
+  question: 'b-032 (OS by UW year, policy-totals view expected): fix the benchmark or accept the failure?'
+  finding: Conflicts with a-022 on which view answers outstanding reserve by UW year; settle with outstanding_reserve_view.
+  evidence: README.md#benchmark-defects
+  recommended: investigate
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  answer: null
+- id: report_r2_t06_broker_office
+  type: finding
+  question: 'Report simulation r2-t06 (claims booked to broker offices): fix in a later build or accept?'
+  finding: Ground truth is 0 broker-office claims; the agent counted distinct clients (43, 43, 223 claims) without checking client_party.is_broker_office, so it did not establish the answer.
+  evidence: README.md#r2-t06
+  recommended: fix
+  affects:
+  - mv_marine_cargo_loss_ratio_claim_financials
+  answer: null
+- id: other_changes
+  type: free_text
+  question: Anything else you want changed before accepting the build?
+  evidence: README.md#assets
+  required: false
+  answer: null
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null
