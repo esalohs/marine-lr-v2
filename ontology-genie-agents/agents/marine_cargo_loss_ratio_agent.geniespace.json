@@ -1,4 +1,1969 @@
 {
+  "benchmarks": {
+    "questions": [
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Claim Population`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd, MEASURE(`Net Incurred Loss (USD)`) AS net_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "044388c7ac045e19824589164067bda4",
+        "question": [
+          "Compare gross and net incurred loss in USD for general average and other claims."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Claim Population`, MEASURE(`Claim Count`) AS claim_count, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "04985d6e137d5c7d88d2d1989252e887",
+        "question": [
+          "Compare claim count and gross incurred loss in USD between general average and other claims."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Conveyance`, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "051f531340205f248b056d5c97a39910",
+        "question": [
+          "Show case reserves by risk location."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2024),\n",
+              "c AS (SELECT `Claim Status` AS claim_status, MEASURE(`Gross Incurred Loss (USD)`) AS incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2024 GROUP BY ALL)\n",
+              "SELECT c.claim_status, p.loss_ratio, c.incurred_usd FROM c CROSS JOIN p ORDER BY c.claim_status"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "05812256db285cd598b1c5e31c0922c9",
+        "question": [
+          "For the 2024 underwriting year, what's the loss ratio and how is the incurred split between open and closed claims?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Client Name` AS client_name, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Client Name` AS client_name, MEASURE(`Outstanding Claim Reserve (USD)`) / NULLIF(MEASURE(`Gross Incurred Loss (USD)`), 0) AS outstanding_share FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT client_name, p.loss_ratio, c.outstanding_share FROM p FULL OUTER JOIN c USING (client_name) ORDER BY p.loss_ratio DESC NULLS LAST, client_name"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "06796d1b328d5f8e999a01a30b533cb3",
+        "question": [
+          "For each client, give me the loss ratio and what portion of their incurred loss is still sitting in reserves."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Client Name` AS client_name, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Client Name` AS client_name, MEASURE(`Claim Count`) AS non_usd_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` <> 'USD' GROUP BY ALL)\n",
+              "SELECT client_name, p.loss_ratio, COALESCE(c.non_usd_claims, 0) AS non_usd_claims FROM p FULL OUTER JOIN c USING (client_name) ORDER BY non_usd_claims DESC, client_name"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "0738deb9520b51f09abda150f4d89a86",
+        "question": [
+          "For each client, compare the policy-level loss ratio with how many claims they have that are booked in a currency other than US dollars."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Currency Code`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "08da2c53da4754919efc527c5102126d",
+        "question": [
+          "How many claims do we have in each claim currency?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Claim Count`) AS claim_count, MEASURE(`Policy Count`) AS policy_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "09a19fbec9885ca79e8ada361d195b8f",
+        "question": [
+          "Give me claim counts and policy counts per underwriting year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Net Incurred Loss Ratio (Written Premium)`) AS net_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Recoveries (Original Currency)`) AS gbp_recoveries FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'GBP' GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.net_loss_ratio, c.gbp_recoveries FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "0f7aa86fe6765d88b6848c0af622842b",
+        "question": [
+          "By underwriting year, show the loss ratio net of recoveries and the recoveries we booked on sterling claims in pounds."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Incurred Loss excl General Average (USD)`) AS incurred_excl_ga_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "0fda5653bbaf5dfbb84cf50da39a20f7",
+        "question": [
+          "What is incurred ex GA by year of account?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "133a2c20238a562c9aef01994d4003a5",
+        "question": [
+          "What is our total gross incurred loss in US dollars?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio, MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Policy Count`) AS policies\n",
+              "FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Number` IN (SELECT `Policy Number` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Status` = 'Open' GROUP BY ALL)"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "13e9af687ff5567f98f471506aaa3f52",
+        "question": [
+          "What is the loss ratio on the policies that still have an open claim?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "18d8a0aedfd552a5a01632c33b47e965",
+        "question": [
+          "What is the overall incurred loss ratio for the portfolio?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio, MEASURE(`General Average Incurred (USD)`) AS ga_incurred_usd\n",
+              "FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Number` IN (SELECT `Policy Number` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Population` = 'General Average' GROUP BY ALL)"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "19c03cef03a75c6f80018e7a092525f7",
+        "question": [
+          "How much premium did we write on policies that suffered a general average loss, and what loss ratio did those policies run?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "1b359cee843a5f17a37e9c00fd045b90",
+        "question": [
+          "How many cargo claims do we have in total?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Incurred Loss excl General Average (USD)`) AS incurred_ex_ga_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Conveyance` = 'Canada to Finland'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "1d128a4ce9b05c518c23f7823a616842",
+        "question": [
+          "What is incurred loss excluding general average in USD on the Canada to Finland conveyance?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Claim Frequency (per Policy)`) AS claims_per_policy FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Paid-to-Incurred Ratio`) AS paid_to_incurred FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.claims_per_policy, c.paid_to_incurred FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "1dcccbc9aebc5dc89d027fa4657da923",
+        "question": [
+          "For each underwriting year, how many claims per policy did we see and how much of the incurred has actually been paid?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` <> 2021"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "1ef31b70b7bb5d35a618054b1746b4dc",
+        "question": [
+          "Excluding 2021, what is the loss ratio across the remaining underwriting years combined?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Loss Ratio excl General Average (Written Premium)`) AS loss_ratio_ex_ga FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Claim Count`) AS ga_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Population` = 'General Average' GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.loss_ratio_ex_ga, COALESCE(c.ga_claims, 0) AS ga_claims FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "1ffce204c7225eeb933a02ff59138bd2",
+        "question": [
+          "By underwriting year, what's the loss ratio once general average is stripped out, and how many general average claims were there?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Client Name` = 'Prairie Grain Co'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "2148c4d736f25015b93deb7d3dc6c40d",
+        "question": [
+          "How much gross incurred loss in USD does Prairie Grain Co have?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Loss Ratio excl General Average (Written Premium)`) AS loss_ratio_excl_ga FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "22340251c7d15a848cc8be1c314f6f8c",
+        "question": [
+          "What is the loss ratio when general average claims are stripped out, by underwriting year?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Conveyance`, MEASURE(`Conveyance Share of Incurred Loss`) AS conveyance_share FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "22927cbedd2d50e7b27d988ad9673eb7",
+        "question": [
+          "What percentage of total incurred loss does each conveyance account for?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Recoveries (USD)`) AS recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "25f74e4f243a539d9a143758e8c3a19a",
+        "question": [
+          "What have we got back through salvage and subrogation, in dollars?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS policy_year, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS policy_year, MEASURE(`Outstanding Claim Reserve (USD)`) AS case_reserve_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT policy_year, p.loss_ratio, c.case_reserve_usd FROM p FULL OUTER JOIN c USING (policy_year) ORDER BY policy_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "272d1ac5a76d55cf812029a1fba38525",
+        "question": [
+          "Show the LR alongside the case reserves by policy year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Paid-to-Incurred Ratio`) AS paid_to_incurred FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "2d323edda14b5388b1ed4566b74b22aa",
+        "question": [
+          "What share of incurred has been paid, by underwriting year?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Claim Status`, MEASURE(`Paid-to-Incurred Ratio`) AS paid_to_incurred FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "2dfe613439ff553c8547d05edc0b0faf",
+        "question": [
+          "What is the settlement ratio for open versus closed claims?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd, MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Broker Claim Number` = 'B080195037M22AAA'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "2f50aff15d385e25b287fd8930ba93be",
+        "question": [
+          "What are the incurred and paid amounts in USD for broker claim B080195037M22AAA?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Claim Count`) AS claim_count, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Client Party ID` = 2013"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "305265d084c95f3ab8f675436f696b7b",
+        "question": [
+          "How many claims and how much gross incurred loss in USD are there for client party id 2013?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Open Claim Count`) AS open_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.written_premium_usd, COALESCE(c.open_claims, 0) AS open_claims FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "3804260eca7559458edf334dbd819aa6",
+        "question": [
+          "For each underwriting year, show the premium we wrote next to how many claims are still open."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Currency Code`, MEASURE(`Paid Loss (Original Currency)`) AS paid_orig FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "3a8f364801215916bbc606166220ad42",
+        "question": [
+          "What is the paid loss in native currency, split by currency?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Recoveries (USD)`) AS recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "3bf5d60a951d5862a1ab1a96655ae2af",
+        "question": [
+          "How much salvage and subrogation have we booked?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "3dc0f0553f0256d2b45e79552b6b01bb",
+        "question": [
+          "Show the loss ratio by underwriting year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Open Claim Count`) AS open_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "3f143b6f1c0152e2b75725834de83ff4",
+        "question": [
+          "How many claims are still open right now?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Claim Status`, MEASURE(`Claim Count`) AS claim_count, MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "42012bf5aec55e07bf1ca8a920ca1245",
+        "question": [
+          "Show the number of claims and the paid loss in USD for open and for closed claims."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Client Party ID` AS client_party_id, MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Claim Count`) AS policy_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Party ID` IS NOT NULL GROUP BY ALL),\n",
+              "c AS (SELECT `Client Party ID` AS client_party_id, MEASURE(`Claim Count`) AS detail_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT client_party_id, p.written_premium_usd, p.policy_claims, c.detail_claims, COALESCE(p.policy_claims, 0) - COALESCE(c.detail_claims, 0) AS difference FROM p FULL OUTER JOIN c USING (client_party_id) ORDER BY client_party_id"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "4228035b08895f33ad8eda38b43932ae",
+        "question": [
+          "Check by client party id whether the claim counts on the policy totals agree with the claim detail, and show premium for each."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`General Average Incurred (USD)`) AS ga_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT p.underwriting_year, p.loss_ratio, COALESCE(c.ga_incurred_usd, 0) AS ga_incurred_usd FROM p LEFT JOIN c USING (underwriting_year) ORDER BY p.loss_ratio DESC NULLS LAST LIMIT 1"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "431f7ea1c5b15594aaf1c43c1c84985d",
+        "question": [
+          "Which underwriting year ran the worst loss ratio, and how much of that year's incurred came from general average claims?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Average Claim Severity (USD)`) AS policy_avg_claim_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Average Claim Severity (USD)`) AS detail_avg_claim_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.policy_avg_claim_usd, c.detail_avg_claim_usd FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "466ef82b30355505bc5661b38294a36c",
+        "question": [
+          "By underwriting year, compare average claim size from the policy totals with the average from the claim detail."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS uw_year, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS uw_year, MEASURE(`Paid-to-Incurred Ratio`) AS settlement_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT uw_year, p.loss_ratio, c.settlement_ratio FROM p FULL OUTER JOIN c USING (uw_year) ORDER BY uw_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "469c2dfb3d8f512eb5c18c4a95d6ad8f",
+        "question": [
+          "Give me the settlement ratio next to the loss ratio for each UW year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "46ff67eaa4db5c3d954933a2f1b745ab",
+        "question": [
+          "What is the total outstanding reserve on our claims in USD?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "4a51a9cd8ea2529885582e38a5894fcb",
+        "question": [
+          "How much have we actually paid out on claims to date?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT DATE_TRUNC('MONTH', `Policy Inception Date`) AS inception_month, MEASURE(`Policy Count`) AS policy_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY inception_month"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "4c57c22a01565409bb087e4d4d131eca",
+        "question": [
+          "Show policy count by inception month."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Conveyance`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd, MEASURE(`Gross Incurred Loss All Conveyances (USD)`) AS gross_incurred_all_conveyances_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "4d506484e20c53f38b4643f08d6a8e73",
+        "question": [
+          "For each conveyance, show its gross incurred loss in USD next to the total incurred across all conveyances."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Paid Loss (USD)`) AS policy_paid_usd, MEASURE(`Outstanding Claim Reserve (USD)`) AS policy_outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Paid Loss (USD)`) AS detail_paid_usd, MEASURE(`Outstanding Claim Reserve (USD)`) AS detail_outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.policy_paid_usd, c.detail_paid_usd, p.policy_outstanding_usd, c.detail_outstanding_usd FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "4e7af3817b2a5e5f8dd0ebba4da8c430",
+        "question": [
+          "Per underwriting year, show paid and outstanding from the policy totals beside paid and outstanding from the claim detail."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Valued As Of` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "516443b9f084522eaff4b923a9593032",
+        "question": [
+          "What valuation date are the claim balances as at?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2021"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "52a92cea6cf756b1b5bd04e54ebed7be",
+        "question": [
+          "What is the LR on the 2021 year of account?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "530184b6c47e5bdea507adebf1572dea",
+        "question": [
+          "What is the OS by UW year?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2026"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "554e93d7fd9359128e1551ec32055623",
+        "question": [
+          "What is the loss ratio for the 2026 underwriting year so far?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Claim Count`) AS policy_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Claim Count`) AS detail_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.policy_claims, COALESCE(c.detail_claims, 0) AS detail_claims FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "56949f547e54530ca8d87ccaa921a329",
+        "question": [
+          "Compare the number of claims per underwriting year from the policy totals against the claim-level detail."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "57764ebf81c257088b6fcc6a5ddef13b",
+        "question": [
+          "How much have we paid out on claims so far, in USD?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2026),\n",
+              "c AS (SELECT MEASURE(`Claim Count`) AS claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2026)\n",
+              "SELECT p.written_premium_usd, p.loss_ratio, COALESCE(c.claims, 0) AS claims FROM p CROSS JOIN c"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "57f98fcc3bf65e649cdc8022c48f21fa",
+        "question": [
+          "For policies written in 2026, what's the loss ratio so far and how many claims show up in the claim detail?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd, MEASURE(`Net Incurred Loss (USD)`) AS net_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "59acf21e027351789899cc4b7efbc51c",
+        "question": [
+          "Show gross and net incurred loss side by side for each underwriting year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`General Average Incurred (USD)`) AS ga_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "5b0a5776d7325f6aa3d16ba984b389d3",
+        "question": [
+          "Show GA incurred by year of account."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Client Name`, MEASURE(`Net Incurred Loss (USD)`) AS net_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY net_incurred_usd DESC"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "5cd225742daf5f28a7ec8e44b843027d",
+        "question": [
+          "What is the incurred net of recoveries per assured?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Paid Loss Ratio (Written Premium)`) AS paid_loss_ratio, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "5efc4f0595d454c1b66fe2dac71417d8",
+        "question": [
+          "Compare the paid loss ratio with the incurred loss ratio for each underwriting year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Policy Number`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY gross_incurred_usd DESC LIMIT 10"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "63821eab6f585435a95a5af594fa308b",
+        "question": [
+          "List the 10 policies with the largest incurred losses and their policy reference."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Gross Incurred Loss (USD)`) AS incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Gross Incurred Loss (Original Currency)`) AS incurred_gbp FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'GBP' GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.written_premium_usd, p.incurred_usd, c.incurred_gbp FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "63b79665a4ec5eb99aea7252031d99ee",
+        "question": [
+          "Per underwriting year, show premium and incurred in dollars alongside the incurred on GBP claims in pounds."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Average Claim Severity (USD)`) AS avg_claim_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "695a0db0d6815f57aa9f27a7d6ae20b1",
+        "question": [
+          "What is the average incurred cost per claim overall?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Has Claims`, MEASURE(`Policy Count`) AS policy_count, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Has Claims`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "6dd7518d518354909495c32768ae2982",
+        "question": [
+          "Compare policies with claims against claim-free policies: how many of each and how much premium?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Accident Year`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Accident Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "6e5d7e46254b5a7f8418e6abd9cc8f85",
+        "question": [
+          "How many claims occurred in each accident year?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Recoveries (Original Currency)`) AS recoveries_eur FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'EUR'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "7013380547085c7baea4fba1e0f6b5e5",
+        "question": [
+          "How much have we recovered in euros on EUR claims?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Policy Count`) AS policies FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Name` = 'Unassigned'),\n",
+              "c AS (SELECT MEASURE(`Claim Count`) AS claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Policy Number` IN (SELECT `Policy Number` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Name` = 'Unassigned' GROUP BY ALL))\n",
+              "SELECT p.policies, p.written_premium_usd, COALESCE(c.claims, 0) AS claims FROM p CROSS JOIN c"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "725da647edfa5a19ab16232a5ddcd62c",
+        "question": [
+          "How much premium sits with policies that have no client assigned, and do any of them appear in the claim detail?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Client Name` AS client_name, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Client Name` AS client_name, `Conveyance` AS conveyance, MEASURE(`Conveyance Share of Incurred Loss`) AS conveyance_share, MEASURE(`Gross Incurred Loss All Conveyances (USD)`) AS client_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT c.client_name, c.conveyance, p.loss_ratio, c.conveyance_share, c.client_incurred_usd FROM c LEFT JOIN p USING (client_name) ORDER BY c.client_name, c.conveyance"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "726cbeb5bd7e5361a7dd70c7403aa046",
+        "question": [
+          "For each client, show the loss ratio and what share of their incurred falls on each conveyance."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "7802c82c3d8559a6995e7ba1f0c5586c",
+        "question": [
+          "How many claims are there across all policies?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`General Average Incurred (USD)`) AS policy_ga_usd, MEASURE(`Incurred Loss excl General Average (USD)`) AS policy_ex_ga_usd, MEASURE(`Loss Ratio excl General Average (Written Premium)`) AS loss_ratio_ex_ga FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`General Average Incurred (USD)`) AS detail_ga_usd, MEASURE(`Incurred Loss excl General Average (USD)`) AS detail_ex_ga_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.policy_ga_usd, c.detail_ga_usd, p.policy_ex_ga_usd, c.detail_ex_ga_usd, p.loss_ratio_ex_ga FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "794f7975806a5995928b500a7b8fd972",
+        "question": [
+          "By underwriting year, show general average incurred and incurred excluding general average from both the policy totals and the claim detail, with the ex-GA loss ratio."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Policy Count`) AS policy_count, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Expiration Date` >= DATE'2026-01-01' AND `Policy Expiration Date` < DATE'2027-01-01'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "7bb0f56e85975d7f91b0f9d630a5aa15",
+        "question": [
+          "How many policies expire during 2026 and how much premium do they carry?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio, MEASURE(`Policy Count`) AS policies\n",
+              "FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Number` IN (SELECT `Policy Number` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Conveyance` = 'Fictional Harbour Terminal' GROUP BY ALL)"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "7be5faff84635cb9affe5b6658e1e3e6",
+        "question": [
+          "Same question for the storage risk: policies with a claim at Fictional Harbour Terminal, what premium and loss ratio do they have?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "8108f1d1c3f25675aeabf5008b1830cb",
+        "question": [
+          "What is the total outstanding case reserve still held on the book?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `FX Rate Date` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "81387a9d4b715d17996edab5c50a8ccb",
+        "question": [
+          "Which FX rate date was used to convert claim amounts into USD?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss (Original Currency)`) AS gross_incurred_orig FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "8142ad66b05951b1940c68f48cbef1d8",
+        "question": [
+          "What is the total gross incurred loss in original currency across all claims, without splitting by currency?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy),\n",
+              "c AS (SELECT MAX(`Valued As Of`) AS valued_as_of FROM (SELECT `Valued As Of` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL))\n",
+              "SELECT p.loss_ratio, c.valued_as_of FROM p CROSS JOIN c"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "81ae15687bf657c8b8ec95cd56243125",
+        "question": [
+          "What is the overall loss ratio, and what valuation date are the claim balances behind it measured at?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Net Incurred Loss Ratio (Written Premium)`) AS net_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "826b477473a85040821bba733bec7e0b",
+        "question": [
+          "What is the net loss ratio after recoveries for the whole account?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Client Party ID`, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Client Party ID`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "84bfd1be5bdc59dc8141de194a3e93b6",
+        "question": [
+          "What is the loss ratio for each client party id?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH c AS (SELECT `Accident Year` AS yr, MEASURE(`Gross Incurred Loss (USD)`) AS incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL),\n",
+              "p AS (SELECT `Underwriting Year` AS yr, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL)\n",
+              "SELECT yr AS year, c.incurred_usd, p.written_premium_usd FROM c FULL OUTER JOIN p USING (yr) ORDER BY year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "850d9f64e93c58799ebe66e4ec7b90fa",
+        "question": [
+          "By year of loss, show incurred loss next to the premium written in the matching underwriting year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "877a351e80f55512908ebea3f6fecd8b",
+        "question": [
+          "What is our total gross written premium across the whole marine cargo book?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`General Average Incurred (USD)`) AS ga_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "8a00e63441ba5734896731391a8feea3",
+        "question": [
+          "What is the total general average incurred loss in USD?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` >= 2022 GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Claim Count`) AS claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` >= 2022 GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.loss_ratio, COALESCE(c.claims, 0) AS claims FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "8afac8d3bbc154ccaa00625245f97df3",
+        "question": [
+          "How has the loss ratio moved since 2022, and how did the number of claims reported change over the same years?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Client Name` AS client_name, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2021 GROUP BY ALL),\n",
+              "c AS (SELECT `Client Name` AS client_name, MEASURE(`Claim Count`) AS claims, MEASURE(`General Average Incurred (USD)`) AS ga_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2021 GROUP BY ALL)\n",
+              "SELECT client_name, p.written_premium_usd, COALESCE(c.claims, 0) AS claims, COALESCE(c.ga_incurred_usd, 0) AS ga_incurred_usd FROM p FULL OUTER JOIN c USING (client_name) ORDER BY p.written_premium_usd DESC NULLS LAST, client_name"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "8b4dd7d7274d5cbabc0e968d8a956cd8",
+        "question": [
+          "For the 2021 underwriting year, break down premium and claim numbers by client, with each client's general average incurred."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Number` = '91001M21'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "8c9b733c727c57a0a9a5bd41d00c11f4",
+        "question": [
+          "How much premium did policy 91001M21 write and what did it incur?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Name` = 'Prairie Grain Co'),\n",
+              "c AS (SELECT `Conveyance` AS conveyance, MEASURE(`Gross Incurred Loss (USD)`) AS incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Client Name` = 'Prairie Grain Co' GROUP BY ALL)\n",
+              "SELECT c.conveyance, p.written_premium_usd, p.loss_ratio, c.incurred_usd FROM c CROSS JOIN p ORDER BY c.conveyance"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "8d398662ef3659e9bfa1cf826e515afe",
+        "question": [
+          "For Prairie Grain Co, show the premium, the loss ratio, and how their incurred splits across conveyances."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Client Name`, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY written_premium_usd DESC"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "8d87e76101295b918b51e7b89490e9c3",
+        "question": [
+          "Break down written premium by client."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Paid Loss (USD)`) AS paid_usd, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Name` = 'Prairie Grain Co' GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "8eba475166f3517fa59a41d4e1c33de2",
+        "question": [
+          "For Prairie Grain Co, show paid, outstanding and total incurred by underwriting year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Paid Loss Ratio (Written Premium)`) AS paid_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Paid Loss (Original Currency)`) AS paid_eur FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'EUR' GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.paid_loss_ratio, c.paid_eur FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "9081ce4fbaea52c3b2084ebedc376564",
+        "question": [
+          "For each underwriting year, give the paid loss ratio and the amount paid on euro claims in euros."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Policy Number` AS policy_number, MEASURE(`Written Premium (USD)`) AS written_premium_usd\n",
+              "FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Number` IN (SELECT `Policy Number` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'EUR' GROUP BY ALL) GROUP BY ALL ORDER BY policy_number"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "90a6db470af658d1a8af38242d80647d",
+        "question": [
+          "Which policies have claims booked in euros, and what premium was written on each of them?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Recoveries (USD)`) AS recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "976ea76cebb952838d58990d145dabe0",
+        "question": [
+          "How much have we recovered in USD in each underwriting year?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2025),\n",
+              "c AS (SELECT MEASURE(`Paid-to-Incurred Ratio`) AS paid_to_incurred FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2025)\n",
+              "SELECT p.written_premium_usd, p.loss_ratio, c.paid_to_incurred FROM p CROSS JOIN c"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "997c55e778c15a158fa3571def25bd9b",
+        "question": [
+          "For the 2025 underwriting year, compare premium, loss ratio and how much of the incurred has been settled."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Open Claim Count`) AS open_claims, MEASURE(`Outstanding Claim Reserve (Original Currency)`) AS outstanding_gbp FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'GBP'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "9c81e12ca6f154e5be42cd3458b70d80",
+        "question": [
+          "For GBP claims, how many are open and what is the outstanding reserve in pounds?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH c AS (SELECT `Broker Claim Number` AS broker_claim_number, `Policy Number` AS policy_number, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Status` = 'Open' GROUP BY ALL),\n",
+              "p AS (SELECT `Policy Number` AS policy_number, `Policy Inception Date` AS inception_date, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL)\n",
+              "SELECT c.broker_claim_number, c.policy_number, c.outstanding_usd, p.inception_date, p.written_premium_usd FROM c LEFT JOIN p USING (policy_number) ORDER BY c.broker_claim_number"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "9d19eb5482b95489a993ea63bd25d2e4",
+        "question": [
+          "List the broker claim references of the open claims with their reserve, plus the written premium and start date of the policy each sits on."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Policy Count`) AS nil_claim_policies FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Has Claims` = 'Nil Claim' GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Average Claim Severity (USD)`) AS avg_claim_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT underwriting_year, COALESCE(p.nil_claim_policies, 0) AS nil_claim_policies, c.avg_claim_usd FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "9de6b2f4690956bf8fe1670ae01a69de",
+        "question": [
+          "Each underwriting year, how many policies were claim-free, and what was the average claim size on the claims that did come in?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Gross Incurred Loss (USD)`) AS incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy),\n",
+              "c AS (SELECT `FX Rate Date` AS fx_rate_date, MEASURE(`Claim Count`) AS claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT c.fx_rate_date, c.claims, p.written_premium_usd, p.incurred_usd FROM c CROSS JOIN p ORDER BY c.fx_rate_date"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "a0ffbbc465cd57ea874eab2e1c576780",
+        "question": [
+          "Which FX rate date were the claims converted at, and what are total premium and incurred in USD on that basis?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Currency Code`, MEASURE(`Outstanding Claim Reserve (Original Currency)`) AS outstanding_orig FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "a123fb40899a591fb3fb59356e20be10",
+        "question": [
+          "Show the outstanding reserve in original currency for each claim currency."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Conveyance`, `Currency Code`, MEASURE(`Open Claim Count`) AS open_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "a6ed2854c6b857e0b72605cf25f1365c",
+        "question": [
+          "Show open claims by conveyance and claim currency."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Policy Number` = '95037M22'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "a72be15141d15629a6829244f12348ec",
+        "question": [
+          "What has been paid in USD on claims under policy 95037M22?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Incurred Loss excl General Average (USD)`) AS incurred_ex_ga_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "a9bb8ab943385577bad5e2a7a1e0a018",
+        "question": [
+          "What is incurred loss in USD if we leave out general average claims?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`General Average Incurred (USD)`) AS general_average_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "ab3a6a8dbe055aa9848c7cee7ea3a7d7",
+        "question": [
+          "What is the total GA incurred on the cargo book?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Inception Date` >= DATE'2024-01-01' AND `Policy Inception Date` < DATE'2025-01-01'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "ab56d500140a51f099bd24dd2bcd4092",
+        "question": [
+          "What were total incurred losses for policies that incepted in 2024?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Net Incurred Loss (Original Currency)`) AS net_incurred_gbp FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'GBP'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "acf4a0782fe8501bb1aa210c5562b16d",
+        "question": [
+          "What is net incurred loss in pounds for our GBP claims?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Average Claim Severity (USD)`) AS avg_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "ada100386c475374bb1ecdc0fc0fc6be",
+        "question": [
+          "What is the average incurred loss per claim in USD across the whole book?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS year_of_account, MEASURE(`Written Premium (USD)`) AS gwp_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS year_of_account, MEASURE(`Open Claim Count`) AS open_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT year_of_account, p.gwp_usd, COALESCE(c.open_claims, 0) AS open_claims FROM p FULL OUTER JOIN c USING (year_of_account) ORDER BY year_of_account"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "af8e94b6125b5655acb22d1712de4d64",
+        "question": [
+          "What's our GWP and the count of open claims by year of account?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Gross Incurred Loss (USD)`) AS policy_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Gross Incurred Loss (USD)`) AS claim_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.policy_incurred_usd, COALESCE(c.claim_incurred_usd, 0) AS claim_incurred_usd, p.policy_incurred_usd - COALESCE(c.claim_incurred_usd, 0) AS difference_usd FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b11d743f233e57a18e482f8764924f0c",
+        "question": [
+          "Does the incurred loss in the claim detail tie out to the incurred on the policy totals, year by year?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Name` = 'Unassigned'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b373344ed75151c1916bc358626e1294",
+        "question": [
+          "How much premium sits on policies with no client assigned?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Policy Count`) AS policy_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Party ID` IS NULL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b38e9671501d551e856aaec0da0ec768",
+        "question": [
+          "How many policies have no client party id recorded?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Client Name` AS client_name, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Client Name` AS client_name, MEASURE(`Claim Count`) AS claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT p.client_name, p.loss_ratio, COALESCE(c.claims, 0) AS claims FROM p LEFT JOIN c USING (client_name) WHERE p.loss_ratio > 0.5 ORDER BY p.loss_ratio DESC, p.client_name"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b4b6de13affd5c6c987eb8984242bda8",
+        "question": [
+          "Which clients are running a loss ratio above 50%, and how many claims has each one reported?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Client Name`, MEASURE(`Average Claim Severity (USD)`) AS avg_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b6bf9eca493d5837b8127fc45e88a22a",
+        "question": [
+          "What is the average claim size for each assured?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Average Claim Severity (USD)`) AS avg_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Status` = 'Open' AND `Currency Code` = 'EUR'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b77b7641f2ba5d27a76c39e9e0ac78a0",
+        "question": [
+          "What is the average claim severity in USD for open EUR claims?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Client Name` AS client_name, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Client Name` AS client_name, MEASURE(`Open Claim Count`) AS open_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT client_name, p.written_premium_usd, COALESCE(c.open_claims, 0) AS open_claims FROM p FULL OUTER JOIN c USING (client_name) ORDER BY p.written_premium_usd DESC NULLS LAST, client_name"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b8b9ca384d0750208b1f11d335ede7f6",
+        "question": [
+          "For every client, how much premium have we written and how many of their claims are still open?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b8f795d489d357cb80c7c2e57d818933",
+        "question": [
+          "How has written premium developed year of account by year of account?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Client Name`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY gross_incurred_usd DESC LIMIT 10"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b91edf45595f5bee9ba2c8cd61959695",
+        "question": [
+          "Which 10 clients have the highest gross incurred loss in USD?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Net Incurred Loss (USD)`) AS net_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "b943ac2431435df5afe76914e46110a9",
+        "question": [
+          "What is the total incurred loss in dollars after taking off recoveries?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Paid Loss Ratio (Written Premium)`) AS paid_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2023"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "bbad5945401956e6bf346d2aa41f13fc",
+        "question": [
+          "What was the paid loss ratio for the 2023 underwriting year?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Average Claim Severity (USD)`) AS avg_claim_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Has Claims` = 'Nil Claim'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "bbb3f060ff2857b0ab1ef465835ae0fe",
+        "question": [
+          "What is the average claim severity for claim-free policies?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Client Name`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY gross_incurred_usd DESC LIMIT 5"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "bf1a642266645f86a16f0ff2e75f0a6e",
+        "question": [
+          "Which 5 insureds have the highest gross incurred loss?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Average Claim Severity (USD)`) AS avg_closed_claim_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Status` = 'Closed' GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.written_premium_usd, c.avg_closed_claim_usd FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "c0f5e90a64325601814b77f39ce7e597",
+        "question": [
+          "By underwriting year, show written premium together with the average size of closed claims."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Currency Code`, MEASURE(`Gross Incurred Loss (Original Currency)`) AS gross_incurred_orig FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "c203d733d11e53d990c3b9f0a501cfa4",
+        "question": [
+          "Show gross incurred loss in original currency for each currency."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "c42e6ffe70795588a453396167030a2a",
+        "question": [
+          "What is the total case incurred loss before recoveries?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Conveyance`, MEASURE(`Average Claim Severity (USD)`) AS avg_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "c485571660555505b30ce2ae8d0f9fd3",
+        "question": [
+          "What is the average claim severity in USD on each conveyance?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Policy Count`) AS policy_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "c573876d827354a1bb78a15cb43e02aa",
+        "question": [
+          "How many cargo policies do we have in total, including the ones with no claims?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, `Claim Status`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`, `Claim Status`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "c780d8512c095050961f87d678121f90",
+        "question": [
+          "Show the number of claims per underwriting year, split into open and closed."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, `Currency Code` AS currency_code, MEASURE(`Outstanding Claim Reserve (Original Currency)`) AS outstanding_original FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL)\n",
+              "SELECT underwriting_year, c.currency_code, p.written_premium_usd, c.outstanding_original FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year, c.currency_code"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "d0612692c9fc599ca63a78bc1b15a583",
+        "question": [
+          "Show outstanding reserves in each original claim currency by underwriting year, next to the written premium for that year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Conveyance`, MEASURE(`Incurred Loss excl General Average (USD)`) AS incurred_ex_ga_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "d20bd7205bb85171ae0140ae4c3fb5e6",
+        "question": [
+          "What is particular average incurred, by vessel or voyage?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Name` = 'Prairie Grain Co'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "d585a6f4dc5054da9213c52773fc2f70",
+        "question": [
+          "What is the loss ratio for Prairie Grain Co?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Net Incurred Loss (USD)`) AS policy_net_incurred_usd, MEASURE(`Recoveries (USD)`) AS policy_recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Net Incurred Loss (USD)`) AS detail_net_incurred_usd, MEASURE(`Recoveries (USD)`) AS detail_recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL),\n",
+              "u AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Net Incurred Loss (Original Currency)`) AS usd_claims_net_incurred, MEASURE(`Paid Loss (Original Currency)`) AS usd_claims_paid FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'USD' GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.policy_net_incurred_usd, c.detail_net_incurred_usd, p.policy_recoveries_usd, c.detail_recoveries_usd, u.usd_claims_net_incurred, u.usd_claims_paid\n",
+              "FROM p FULL OUTER JOIN c USING (underwriting_year) FULL OUTER JOIN u USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "dec084dbeed35c0f8f2546994addb14b",
+        "question": [
+          "By underwriting year, compare net incurred from the policy totals with net incurred from the claim detail, and show net incurred and paid on dollar-denominated claims in their own currency."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Client Name` AS client_name, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY written_premium_usd DESC, client_name LIMIT 5),\n",
+              "c AS (SELECT `Client Name` AS client_name, MEASURE(`Claim Count`) AS gbp_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'GBP' GROUP BY ALL)\n",
+              "SELECT p.client_name, p.written_premium_usd, COALESCE(c.gbp_claims, 0) AS gbp_claims FROM p LEFT JOIN c USING (client_name) ORDER BY p.written_premium_usd DESC, p.client_name"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "e0c70855f9af5837a7c6c8e112c02af1",
+        "question": [
+          "Take our five biggest clients by premium: how many claims did each of them have in sterling?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS loss_ratio, MEASURE(`Policy Count`) AS policies\n",
+              "FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Number` IN (SELECT `Policy Number` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Conveyance` = 'Canada to Finland' GROUP BY ALL)"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "e11b5f896d745c23b41be47848630791",
+        "question": [
+          "For policies with at least one claim on the Canada to Finland voyage, what's the total premium and the incurred loss ratio?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Claim Frequency (per Policy)`) AS claims_per_policy FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "e55f70e1c5845efd96d1defee8381ac4",
+        "question": [
+          "How many claims do we get per policy on average, by year of account?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Client Name`, MEASURE(`General Average Incurred (USD)`) AS general_average_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL HAVING MEASURE(`General Average Incurred (USD)`) > 0 ORDER BY general_average_incurred_usd DESC"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "e591090907675157ba7603872a33ee93",
+        "question": [
+          "How much general average incurred is there by client, for clients with any?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "e74ddf1b83d35e21a287c1a23a80d7b4",
+        "question": [
+          "What's our GWP?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Claim Frequency (per Policy)`) AS claims_per_policy FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2022"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "ea4b657b39825811880002ecf204ff11",
+        "question": [
+          "What was the claim frequency on policies written in 2022?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2023"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "ecb1c13e59a958cca03ac739a2f15c2f",
+        "question": [
+          "What was the paid loss in USD on claims from underwriting year 2023?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "f055367dde505048bdfaeac49d500d06",
+        "question": [
+          "Show gross incurred loss in USD for each underwriting year."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Conveyance`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "f6ee9bff49ef535b92c6e0516cc123e5",
+        "question": [
+          "Break down gross incurred loss in USD by conveyance."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT `Underwriting Year`, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "f781ca99e587536188e0f02e20ebdb19",
+        "question": [
+          "How does the outstanding reserve in USD trend across underwriting years?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH p AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL),\n",
+              "c AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Gross Incurred Loss (USD)`) AS canada_finland_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Conveyance` = 'Canada to Finland' GROUP BY ALL)\n",
+              "SELECT underwriting_year, p.written_premium_usd, COALESCE(c.canada_finland_incurred_usd, 0) AS canada_finland_incurred_usd FROM p FULL OUTER JOIN c USING (underwriting_year) ORDER BY underwriting_year"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "f97db54595575d82bceb38c3cd4d74b2",
+        "question": [
+          "By underwriting year, put written premium beside the incurred losses on the Canada to Finland route."
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "WITH c AS (SELECT `Policy Number` AS policy_number, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd, MEASURE(`Open Claim Count`) AS open_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Status` = 'Open' GROUP BY ALL),\n",
+              "p AS (SELECT `Policy Number` AS policy_number, `Policy Expiration Date` AS expiration_date FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL)\n",
+              "SELECT c.policy_number, p.expiration_date, c.open_claims, c.outstanding_usd FROM c LEFT JOIN p USING (policy_number) ORDER BY c.policy_number"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "fbda742156435aefbfba246b54620aa4",
+        "question": [
+          "For the claims that are still open, when do their policies expire and how much is reserved on each?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2024"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "fc68e7be96345ca89aadf7104ae22a40",
+        "question": [
+          "What were total losses for UW year 2024?"
+        ]
+      }
+    ]
+  },
   "config": {
     "sample_questions": [
       {
