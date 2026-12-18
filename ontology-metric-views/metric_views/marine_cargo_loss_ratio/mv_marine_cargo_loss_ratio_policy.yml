@@ -262,7 +262,7 @@ measures:
         places: 3
   - name: Average Claim Severity (USD)
     expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Claim Count`), 0)
-    comment: "Policy-total gross incurred loss in USD divided by the policy claim count. Null when there are no claims (for example nil-claim policies): return the measure as is and do not substitute 0. For average claim size or severity per client, conveyance or claim attribute use Average Claim Severity (USD) in mv_marine_cargo_loss_ratio_claim_financials (claim detail)."
+    comment: "Policy-total gross incurred loss in USD divided by the policy claim count. It is NULL when no claims match the filter (for example nil-claim or claim-free policies): return the measure as is and never COALESCE it or CASE WHEN `Claim Count` = 0 THEN 0. For average claim size or severity per client, conveyance or claim attribute use Average Claim Severity (USD) in mv_marine_cargo_loss_ratio_claim_financials (claim detail)."
     synonyms:
       - average claim size
       - severity

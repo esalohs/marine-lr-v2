@@ -280,5 +280,31 @@
       "correct": 92,
       "n": 105
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "Average Claim Severity (USD) measure comment: NULL when no claims match the filter; return as is, never COALESCE or CASE WHEN `Claim Count` = 0 THEN 0",
+        "questions": [
+          "b-035"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_policy"
+      }
+    ],
+    "eval_run_id": "01f1fab1e0441377bd2f673ead5cf17b",
+    "holdout": {
+      "accuracy": 0.7931034482758621,
+      "correct": 23,
+      "n": 29
+    },
+    "iteration": 5,
+    "label": "iteration_05",
+    "started_at": "2026-12-18T07:08:50.230035+00:00",
+    "tuning": {
+      "accuracy": 0.9047619047619048,
+      "correct": 95,
+      "n": 105
+    }
   }
 ]

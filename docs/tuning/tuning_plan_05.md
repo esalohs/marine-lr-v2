@@ -12,25 +12,25 @@ MV-first: one ladder step 1 action. No agent instruction or example SQL.
 
 | Question | Category | Ladder step | Evidence | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|
-| b-035 | Filter / edge | 1 | On the policy view the agent wrapped severity in CASE WHEN `Claim Count` = 0 THEN 0 for nil-claim policies; expected NULL. The policy view `Average Claim Severity (USD)` measure comment has no NULL rule (only the view comment does). Add the claim view sentence: NULL when no claims match the filter; return the measure as is, never COALESCE or CASE it to 0. | b-035 passes; a-046 keeps passing | planned | |
-| x-006 | Benchmark defect candidate | none | The agent used `Has Open Claim` = true (the dimension built for this in plan 01) and returned only the loss ratio; the expected answer adds written premium and policy count, which the question does not ask for. | none (not tuned) | planned | |
-| x-032, b-032 | Benchmark defect candidate | none | View choice for outstanding reserve by UW year varies from run to run (both passed in iteration 3, no related comment changed in iteration 4). This is the same conflict as a-022 vs b-032, already raised with the owner. | none (not tuned) | planned | |
-| x-007, x-009, x-010, x-036 | Benchmark defect candidate | none | Unchanged from plan 04 (column-only differences). | none (not tuned) | planned | |
+| b-035 | Filter / edge | 1 | On the policy view the agent wrapped severity in CASE WHEN `Claim Count` = 0 THEN 0 for nil-claim policies; expected NULL. The policy view `Average Claim Severity (USD)` measure comment has no NULL rule (only the view comment does). Add the claim view sentence: NULL when no claims match the filter; return the measure as is, never COALESCE or CASE it to 0. | b-035 passes; a-046 keeps passing | applied | iteration 5 (eval 01f1fab1e0441377bd2f673ead5cf17b): b-035 passes, a-046 still passes; kept |
+| x-006 | Benchmark defect candidate | none | The agent used `Has Open Claim` = true (the dimension built for this in plan 01) and returned only the loss ratio; the expected answer adds written premium and policy count, which the question does not ask for. | none (not tuned) | applied | not tuned; still failing in iteration 5 |
+| x-032, b-032 | Benchmark defect candidate | none | View choice for outstanding reserve by UW year varies from run to run (both passed in iteration 3, no related comment changed in iteration 4). This is the same conflict as a-022 vs b-032, already raised with the owner. | none (not tuned) | applied | not tuned; iteration 5: b-032 passes, x-032 still failing (variation) |
+| x-007, x-009, x-010, x-036 | Benchmark defect candidate | none | Unchanged from plan 04 (column-only differences). | none (not tuned) | applied | not tuned; all four still failing in iteration 5 |
 
 ## mv_marine_cargo_loss_ratio_claim_financials
 
 | Question | Category | Ladder step | Evidence | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|
-| x-039 | Benchmark defect candidate | none | GA incurred NULL for clients with no 2021 claims; expected COALESCE to 0. This is the 0 vs NULL convention conflict (x-003 vs x-022/x-041/x-042/x-043); the views follow NULL (plan 03). | none (not tuned) | planned | |
-| x-040 | Benchmark defect candidate | none | Loss ratio and conveyance share returned; the expected answer also has `Gross Incurred Loss All Conveyances (USD)`, which the question does not ask for. | none (not tuned) | planned | |
-| x-027, x-041 | Benchmark defect candidate | none | Unchanged from plan 04 (unrequested columns). | none (not tuned) | planned | |
+| x-039 | Benchmark defect candidate | none | GA incurred NULL for clients with no 2021 claims; expected COALESCE to 0. This is the 0 vs NULL convention conflict (x-003 vs x-022/x-041/x-042/x-043); the views follow NULL (plan 03). | none (not tuned) | applied | not tuned; passes in iteration 5 (variation) |
+| x-040 | Benchmark defect candidate | none | Loss ratio and conveyance share returned; the expected answer also has `Gross Incurred Loss All Conveyances (USD)`, which the question does not ask for. | none (not tuned) | applied | not tuned; passes in iteration 5 (variation) |
+| x-027, x-041 | Benchmark defect candidate | none | Unchanged from plan 04 (unrequested columns). | none (not tuned) | applied | not tuned; both still failing in iteration 5 |
 
 ## benchmark (owner)
 
 | Question | Category | Ladder step | Evidence | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|
-| x-003 | Benchmark defect candidate | none | 0 vs NULL convention conflict (see plan 04). | none (not tuned) | planned | |
-| a-043, a-022 | Benchmark defect / candidate | none | Passed in iteration 4 by run-to-run variation; expectations are unchanged (see plan 04). | none (not tuned) | planned | |
+| x-003 | Benchmark defect candidate | none | 0 vs NULL convention conflict (see plan 04). | none (not tuned) | applied | not tuned; still failing in iteration 5 |
+| a-043, a-022 | Benchmark defect / candidate | none | Passed in iteration 4 by run-to-run variation; expectations are unchanged (see plan 04). | none (not tuned) | applied | not tuned; both pass in iteration 5 |
 
 ## Exhaustion record
 
