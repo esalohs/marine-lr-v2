@@ -2,6 +2,7 @@
 
 One line per session summary, newest first (written by the wave integrator).
 
+* 2026-12-18 · wave a2 · session G3 · Record Gate 3 answers and write the build summary · edit · blocked · [2026-12-18_wa2-G3-record-gate3.md](2026-12-18_wa2-G3-record-gate3.md)
 * 2026-12-18 · wave a1 · session 27 · Gate 3 review package · edit · pass · [2026-12-18_wa1-27-acceptance-package.md](2026-12-18_wa1-27-acceptance-package.md)
 * 2026-12-18 · wave 14 · session 18 · Independent Report Simulation · edit · pass · [2026-12-18_w14-18-independent-report-simulation.md](2026-12-18_w14-18-independent-report-simulation.md)
 * 2026-12-18 · wave 13 · session 17 · Tuning Iteration 6 (Conditional) & Tuning Summary · edit · pass · [2026-12-18_w13-17-tuning-iteration-06.md](2026-12-18_w13-17-tuning-iteration-06.md)
