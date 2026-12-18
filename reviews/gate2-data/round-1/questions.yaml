@@ -10,7 +10,7 @@ reviewers:
 # (see README.md#reconciliation and README.md#expectations), so there are no findings this round.
 questions: []
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-17"
   comment: null
