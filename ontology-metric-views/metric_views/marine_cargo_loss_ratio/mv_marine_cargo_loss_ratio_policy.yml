@@ -71,7 +71,7 @@ dimensions:
     comment: "Local client party id (the reconciliation control key). Null for the nil-claim policies, which have no client assignment: find them with `Client Party ID` IS NULL. In premium-per-client answers keep the null group as its own row (do not filter it out). In reconciliation or tie-outs against the claim detail by Client Party ID, filter `Client Party ID` IS NOT NULL on this side, since the claim view has the same id with no nulls."
   - name: Client Name
     expr: COALESCE(client.party_name, 'Unassigned')
-    comment: "Insured client name. Unassigned for the nil-claim policies, which have no client in the data (Gate 1 decision nil_claim_policy_client); their premium stays in totals. To show these measures beside claim-detail measures per client, aggregate each view in its own CTE grouped by Client Name, FULL OUTER JOIN USING the name. COALESCE to 0 only the claim counts (clients with no claims show 0 claims); leave every other claim-detail value (amounts, ratios, averages, original-currency values) NULL for them. For the top N clients by a measure use ORDER BY the measure DESC LIMIT N, not RANK."
+    comment: "Insured client name. Unassigned for the nil-claim policies, which have no client in the data (Gate 1 decision nil_claim_policy_client); their premium stays in totals. To show these measures beside claim-detail measures per client, aggregate each view in its own CTE grouped by Client Name, FULL OUTER JOIN USING the name. COALESCE to 0 only the claim counts (clients with no claims show 0 claims); leave every other claim-detail value (amounts, ratios, averages, original-currency values) NULL for them. For the top N clients by a measure use ORDER BY the measure DESC, `Client Name` ASC LIMIT N (ties broken by Client Name ascending), not RANK."
     synonyms:
       - client
       - insured
@@ -114,7 +114,7 @@ measures:
       - policies
   - name: Written Premium (USD)
     expr: SUM(source.gross_premium_usd)
-    comment: "Written gross premium in USD (100 percent line share). This is the loss ratio denominator; it is not earned or final adjusted premium. Top N clients by premium: ORDER BY MEASURE(`Written Premium (USD)`) DESC LIMIT N (exactly N rows), not RANK() or DENSE_RANK()."
+    comment: "Written gross premium in USD (100 percent line share). This is the loss ratio denominator; it is not earned or final adjusted premium. Top N clients by premium: ORDER BY MEASURE(`Written Premium (USD)`) DESC, `Client Name` ASC LIMIT N (exactly N rows; ties on premium are broken by Client Name ascending), not RANK() or DENSE_RANK()."
     synonyms:
       - premium
       - gross written premium

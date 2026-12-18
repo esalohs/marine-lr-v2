@@ -246,5 +246,39 @@
       "correct": 94,
       "n": 105
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "top N clients tie-break by Client Name ascending: policy Written Premium (USD) and Client Name, claim Client Name comments",
+        "questions": [
+          "x-005"
+        ],
+        "step": 1,
+        "view": "both"
+      },
+      {
+        "change": "Average Claim Severity (USD): NULL when no claims match; never COALESCE to 0",
+        "questions": [
+          "a-046"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claim_financials"
+      }
+    ],
+    "eval_run_id": "01f1faac0d841024a4404e61fc0adc31",
+    "holdout": {
+      "accuracy": 0.7931034482758621,
+      "correct": 23,
+      "n": 29
+    },
+    "iteration": 4,
+    "label": "iteration_04",
+    "started_at": "2026-12-18T06:27:09+00:00",
+    "tuning": {
+      "accuracy": 0.8761904761904762,
+      "correct": 92,
+      "n": 105
+    }
   }
 ]

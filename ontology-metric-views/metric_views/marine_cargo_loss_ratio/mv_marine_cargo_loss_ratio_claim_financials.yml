@@ -100,7 +100,7 @@ dimensions:
     comment: "Local client party id of the insured (the reconciliation control key)."
   - name: Client Name
     expr: client.party_name
-    comment: "Insured client name. Claims never reference a broker office. To show these measures beside mv_marine_cargo_loss_ratio_policy measures per client, aggregate each view in its own CTE grouped by Client Name, FULL OUTER JOIN USING the name. COALESCE to 0 only the claim counts (clients with no claims show 0 claims); leave every other value from this view NULL for them. Top N clients by a policy measure (e.g. premium): rank them in the mv_marine_cargo_loss_ratio_policy CTE with ORDER BY the measure DESC LIMIT N (exactly N rows), not RANK(), then join this view's values to those N clients."
+    comment: "Insured client name. Claims never reference a broker office. To show these measures beside mv_marine_cargo_loss_ratio_policy measures per client, aggregate each view in its own CTE grouped by Client Name, FULL OUTER JOIN USING the name. COALESCE to 0 only the claim counts (clients with no claims show 0 claims); leave every other value from this view NULL for them. Top N clients by a policy measure (e.g. premium): rank them in the mv_marine_cargo_loss_ratio_policy CTE with ORDER BY the measure DESC, `Client Name` ASC LIMIT N (exactly N rows; ties broken by Client Name ascending), not RANK(), then join this view's values to those N clients."
     synonyms:
       - client
       - insured
@@ -219,7 +219,7 @@ measures:
       - native recoveries
   - name: Average Claim Severity (USD)
     expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Claim Count`), 0)
-    comment: "Gross incurred loss in USD per distinct claim (claim detail). Use this measure for average claim size or severity by client, conveyance, status or year."
+    comment: "Gross incurred loss in USD per distinct claim (claim detail). Use this measure for average claim size or severity by client, conveyance, status or year. It is NULL when no claims match the filter (for example no open claims in a currency); return the measure as is and never COALESCE it to 0."
     synonyms:
       - average claim size
       - severity

@@ -10,24 +10,24 @@ MV-first: both tuning actions are ladder step 1 (comment). No agent instruction 
 
 | Question | Category | Ladder step | Evidence | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|
-| x-005 | Filter / edge | 1 (exhaustion record) | Plan 03 LIMIT comment followed (5 rows), but four clients tie at 2,500,000 premium; expected breaks ties by client name (ORDER BY premium DESC, client_name). Add to the `Written Premium (USD)` and `Client Name` comments: for top N, break ties by `Client Name` ascending (ORDER BY the measure DESC, `Client Name` LIMIT N). Same sentence in the claim view `Client Name` comment. | x-005 passes; b-0xx top-client questions keep passing | planned | |
-| x-009, x-007, x-010 | Benchmark defect candidate | none | All shared values match; the only difference is a column the question does not name (Policy Count, GA incurred, Policy Count). | none (not tuned) | planned | |
-| x-036 | Benchmark defect candidate | none | Loss ratio and claim count match; expected adds written premium (not asked). | none (not tuned) | planned | |
+| x-005 | Filter / edge | 1 (exhaustion record) | Plan 03 LIMIT comment followed (5 rows), but four clients tie at 2,500,000 premium; expected breaks ties by client name (ORDER BY premium DESC, client_name). Add to the `Written Premium (USD)` and `Client Name` comments: for top N, break ties by `Client Name` ascending (ORDER BY the measure DESC, `Client Name` LIMIT N). Same sentence in the claim view `Client Name` comment. | x-005 passes; b-0xx top-client questions keep passing | applied | x-005 passes in iteration 4 (eval 01f1faac0d841024a4404e61fc0adc31); no top-client question regressed |
+| x-009, x-007, x-010 | Benchmark defect candidate | none | All shared values match; the only difference is a column the question does not name (Policy Count, GA incurred, Policy Count). | none (not tuned) | applied | not tuned; see iterations/04.md for its iteration 4 result |
+| x-036 | Benchmark defect candidate | none | Loss ratio and claim count match; expected adds written premium (not asked). | none (not tuned) | applied | not tuned; see iterations/04.md for its iteration 4 result |
 
 ## mv_marine_cargo_loss_ratio_claim_financials
 
 | Question | Category | Ladder step | Evidence | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|
-| a-046 | Filter / edge | 1 | Regressed: the agent wraps `Average Claim Severity (USD)` in COALESCE(..., 0) for open EUR claims (none exist); expected NULL. The claim view severity comment has no NULL rule. Add: NULL when no claims match the filter; return the measure as is, never COALESCE to 0. | a-046 passes; other severity questions keep passing | planned | |
-| x-027, x-041 | Benchmark defect candidate | none | All shared values match on every row; only unrequested columns are missing (open claim count; policy and detail recoveries). | none (not tuned) | planned | |
+| a-046 | Filter / edge | 1 | Regressed: the agent wraps `Average Claim Severity (USD)` in COALESCE(..., 0) for open EUR claims (none exist); expected NULL. The claim view severity comment has no NULL rule. Add: NULL when no claims match the filter; return the measure as is, never COALESCE to 0. | a-046 passes; other severity questions keep passing | applied | a-046 passes; b-035 (policy view severity, no NULL rule there) regressed, so plan 05 extends the rule to the policy view |
+| x-027, x-041 | Benchmark defect candidate | none | All shared values match on every row; only unrequested columns are missing (open claim count; policy and detail recoveries). | none (not tuned) | applied | not tuned; see iterations/04.md for its iteration 4 result |
 
 ## benchmark (owner)
 
 | Question | Category | Ladder step | Evidence | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|
-| a-043 | Benchmark defect | none | Unchanged from plan 01: the expectation sums original currency across currencies. | none (not tuned) | planned | |
-| x-003 | Benchmark defect candidate | none | Conflicting convention: x-003 expects 2026 route incurred zero-filled to 0, while x-022, x-041, x-042, x-043 expect NULL for claim-detail amounts in a year with no claims. The metric views follow the NULL convention (plan 03). Owner to pick one convention. | none (not tuned) | planned | |
-| a-022 | Benchmark defect candidate | none | Conflicting view: a-022 (OS trend by UW year) expects the claim view (5 rows, no 2026); b-032 (OS by UW year) expects the policy view (6 rows). Values agree on 2021-2025. Owner to pick one. | none (not tuned) | planned | |
+| a-043 | Benchmark defect | none | Unchanged from plan 01: the expectation sums original currency across currencies. | none (not tuned) | applied | not tuned; see iterations/04.md for its iteration 4 result |
+| x-003 | Benchmark defect candidate | none | Conflicting convention: x-003 expects 2026 route incurred zero-filled to 0, while x-022, x-041, x-042, x-043 expect NULL for claim-detail amounts in a year with no claims. The metric views follow the NULL convention (plan 03). Owner to pick one convention. | none (not tuned) | applied | not tuned; see iterations/04.md for its iteration 4 result |
+| a-022 | Benchmark defect candidate | none | Conflicting view: a-022 (OS trend by UW year) expects the claim view (5 rows, no 2026); b-032 (OS by UW year) expects the policy view (6 rows). Values agree on 2021-2025. Owner to pick one. | none (not tuned) | applied | not tuned; see iterations/04.md for its iteration 4 result |
 
 ## Exhaustion record
 
@@ -35,7 +35,7 @@ MV-first: both tuning actions are ladder step 1 (comment). No agent instruction 
 {"question_id": "x-005", "category": "Filter / edge",
  "tried": [{"step": 1, "iteration": 2, "result": "still failing (RANK used; comment in policy view only)"},
            {"step": 1, "iteration": 3, "result": "LIMIT followed; still failing on tie-break"},
-           {"step": 1, "iteration": 4, "result": "planned (tie-break comment)"}]}
+           {"step": 1, "iteration": 4, "result": "passes (tie-break comment followed); closed"}]}
 ```
 
 * b-035 closed in iteration 3 (passes). x-009 closed in iteration 3 (values right; column-only difference).
