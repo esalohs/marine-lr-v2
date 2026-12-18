@@ -3,7 +3,7 @@
 * Run: 1046902695902108 (job 622301735375313), continuation 0. Earlier run 232485549581409 of this session stopped blocked (sheet unanswered); see `2026-12-18_wa2-G3-record-gate3.md`.
 * Branch: `genie-build-marine_lr_v2` (`.git/HEAD` ref, read-only). The wave a2 sync pulled d18d49aa5cad "Gate 3 answers". No Git commands run.
 * SDK wheel 0.1.4 installed in the scratch session only (`__version__` 0.1.4).
-* Status: **blocked** (all plan tasks done; one wave-gate criterion cannot be met without an SDK or Gate 1 change, see below).
+* Status (run 1046902695902108): **blocked** (all plan tasks done; one wave-gate criterion cannot be met without an SDK or Gate 1 change, see below). Superseded by run 115306281858737: **pass** (see the last section).
 
 ## Gate 3 sheet
 `reviews/gate3-acceptance/round-1/questions.yaml` (only round): validates against `review_questions.schema.json`; 15 required questions answered, choice answers are valid options (no `other`), optional `other_changes` answered; `sign_off` approve true, ethan.lee@databricks.com, 2026-12-18.
@@ -22,4 +22,11 @@
 
 ## Requests
 * owner: decide on the Gate 1 diagram criterion: either accept that this build's Gate 1 had no `cross_system_joins` question, or change the SDK (`erd`/`apply_reviews` to also show the round from other Gate 1 join decisions, or always show a reviewed round) / the Gate 1 template to ask `cross_system_joins`, then rerun G3.
-* Gate 3 backlog for the next build: benchmark fixes x-003, x-006, x-007, x-009, x-027, x-036, x-041, a-022, b-032 (new baseline), a-043 per-currency totals, r2-t06 fix, b-014 accepted; publish UC Pages after client data review.
+* Gate 3 backlog for the next build (still open): benchmark fixes x-003, x-006, x-007, x-009, x-027, x-036, x-041, a-022, b-032 (new baseline), a-043 per-currency totals, r2-t06 fix, b-014 accepted; publish UC Pages after client data review.
+
+## Rerun: job run 115306281858737 (continuation 0)
+* The owner resolved the request by revising the wave a2 gate (commits 171ea6e "a2 gate: no cross-system joins to review" and 7f94e69 "waves.json: fix missing comma", pulled by the a2 sync): erd.html may say "Not reviewed at Gate 1 yet" when `docs/joins/joins.json` has no cross_system joins.
+* Branch `genie-build-marine_lr_v2` (Git folder API and read-only `git status`); the previous run's G3 files were still uncommitted in the working tree (`M reviews/decisions.yaml`, `?? docs/BUILD_SUMMARY.md`, `?? docs/erd/`) and were kept as inherited work. No Git commands that change state.
+* Re-validated, no ledger or diagram change: Gate 3 round 1 validates against `review_questions.schema.json` and is approved; ledger validates against `decisions.schema.json` (0 errors, 30 entries), all 16 answered Gate 3 ids present with identical answers, source round 1.
+* `docs/joins/joins.json`: 0 joins; `docs/data_profiles/joins.json`: 11 joins, all `within_system`. Both load with `joins.load`. `erd.write` rerun into `/tmp` (SDK 0.1.4, scratch session) gives files byte-identical to `docs/erd/erd.html` and `docs/erd/erd.md`; erd.html contains "Not reviewed at Gate 1 yet". The revised gate criterion is met.
+* `docs/BUILD_SUMMARY.md`: added this run to the header and build-run table; the ERD note now states that `docs/joins/joins.json` has no cross_system joins. Re-checked: ERD section starts with erd.md content (link `erd/erd.html`), all relative links resolve, pipeline, transform/published tables, metric views, Pages, Genie Agent and all 3 rounds present.
