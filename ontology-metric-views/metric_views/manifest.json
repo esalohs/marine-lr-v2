@@ -1,0 +1,14 @@
+[
+  {
+    "name": "mv_marine_cargo_loss_ratio_claim_financials",
+    "yaml_path": "metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claim_financials.yml",
+    "domain": "marine_cargo_loss_ratio",
+    "subdomain": "claims"
+  },
+  {
+    "name": "mv_marine_cargo_loss_ratio_policy",
+    "yaml_path": "metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy.yml",
+    "domain": "marine_cargo_loss_ratio",
+    "subdomain": "loss_ratio"
+  }
+]

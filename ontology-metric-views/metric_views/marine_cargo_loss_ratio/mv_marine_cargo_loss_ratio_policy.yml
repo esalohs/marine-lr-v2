@@ -1,0 +1,252 @@
+# subdomain: loss_ratio
+# Policy-grain premium and loss ratio metrics. One row of source = one policy (219 rows,
+# including 10 nil-claim policies). Ratios are sum(loss) / sum(premium); never average
+# per-policy ratios. Premium basis: written gross premium (Gate 1 decision premium_basis);
+# earned / final adjusted premium is not available (Gate 1 decision earned_premium_data).
+version: 1.1
+comment: "Marine cargo premium and loss ratio by policy, underwriting year and client, in USD. One row per policy, including nil-claim policies (0 claim amounts, client shown as Unassigned). Premium is written gross premium, not earned or final adjusted premium, so every loss ratio here is on a written premium basis. Loss is case incurred (paid + outstanding) at the valuation date, no IBNR. Net of recoveries subtracts booked recoveries; recoveries are currently 0, so net equals gross. General average is tracked separately with its own measures."
+
+source: ${source_catalog}.${source_schema}.fact_policy_loss_ratio
+
+joins:
+  # verified: fact_policy_loss_ratio -> dim_policy on policy_id = policy_id, orphan_rate 0.0
+  - name: policy
+    source: ${source_catalog}.${source_schema}.dim_policy
+    on: source.policy_id = policy.policy_id
+    cardinality: many_to_one
+    rely:
+      at_most_one_match: true
+  # verified: fact_policy_loss_ratio -> dim_client on client_party_id = party_id, orphan_rate 0.0
+  - name: client
+    source: ${source_catalog}.${source_schema}.dim_client
+    on: source.client_party_id = client.party_id
+    cardinality: many_to_one
+    rely:
+      at_most_one_match: true
+
+dimensions:
+  - name: Underwriting Year
+    expr: source.underwriting_year
+    comment: "Year of policy inception (Gate 1 decision underwriting_year_rule). Losses and premium are assigned to the year the policy was written. The latest year can be immature (few policies, no claims yet)."
+    synonyms:
+      - UW year
+      - policy year
+      - year of account
+      - underwriting yr
+  - name: Policy Number
+    expr: source.policy_number
+    comment: "Business policy reference (unique per policy)."
+    synonyms:
+      - policy
+      - policy reference
+  - name: Policy Inception Date
+    expr: policy.inception_date
+    comment: "Policy start date."
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Policy Expiration Date
+    expr: policy.expiration_date
+    comment: "Policy end date."
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Client Party ID
+    expr: source.client_party_id
+    comment: "Local client party id (the reconciliation control key). Null for nil-claim policies, which have no client assignment."
+  - name: Client Name
+    expr: COALESCE(client.party_name, 'Unassigned')
+    comment: "Insured client name. Unassigned for the nil-claim policies, which have no client in the data (Gate 1 decision nil_claim_policy_client); their premium stays in totals."
+    synonyms:
+      - client
+      - insured
+      - assured
+      - customer
+  - name: Has Claims
+    expr: CASE WHEN source.claim_count > 0 THEN 'With Claims' ELSE 'Nil Claim' END
+    comment: "Whether the policy has at least one claim (With Claims) or none (Nil Claim)."
+    synonyms:
+      - nil claim
+      - claim free
+
+measures:
+  - name: Policy Count
+    expr: COUNT(1)
+    comment: "Number of policies, including nil-claim policies."
+    synonyms:
+      - number of policies
+      - policies
+  - name: Written Premium (USD)
+    expr: SUM(source.gross_premium_usd)
+    comment: "Written gross premium in USD (100 percent line share). This is the loss ratio denominator; it is not earned or final adjusted premium."
+    synonyms:
+      - premium
+      - gross written premium
+      - GWP
+      - written premium
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Gross Incurred Loss (USD)
+    expr: SUM(source.incurred_gross_usd)
+    comment: "Case incurred loss (paid + outstanding) in USD, gross of recoveries, at the valuation date. Includes general average claims."
+    synonyms:
+      - incurred loss
+      - incurred claims
+      - gross incurred
+      - losses
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Net Incurred Loss (USD)
+    expr: SUM(source.incurred_net_usd)
+    comment: "Case incurred loss in USD net of booked recoveries (Gate 1 decision recoveries_basis). Recoveries are currently 0, so this equals gross incurred."
+    synonyms:
+      - net incurred
+      - incurred net of recoveries
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Recoveries (USD)
+    expr: SUM(source.incurred_gross_usd - source.incurred_net_usd)
+    comment: "Booked recoveries in USD (gross incurred minus net incurred). Currently 0 on every policy."
+    synonyms:
+      - salvage and subrogation
+      - recovered
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Paid Loss (USD)
+    expr: SUM(source.paid_usd)
+    comment: "Cumulative paid loss in USD at the valuation date."
+    synonyms:
+      - paid claims
+      - paid
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Outstanding Claim Reserve (USD)
+    expr: SUM(source.outstanding_usd)
+    comment: "Case outstanding reserve in USD at the valuation date."
+    synonyms:
+      - outstanding
+      - case reserve
+      - OS
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: General Average Incurred (USD)
+    expr: SUM(source.incurred_general_average_usd)
+    comment: "Gross incurred loss in USD of general average claims, tracked as their own population because they take years to adjust."
+    synonyms:
+      - GA incurred
+      - general average
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Incurred Loss excl General Average (USD)
+    expr: SUM(source.incurred_excl_general_average_usd)
+    comment: "Gross incurred loss in USD excluding general average claims."
+    synonyms:
+      - incurred ex GA
+      - particular average incurred
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Claim Count
+    expr: SUM(source.claim_count)
+    comment: "Number of distinct claims on the policies (a policy has 0 to 4 claims)."
+    synonyms:
+      - number of claims
+      - claims
+  - name: Gross Incurred Loss Ratio (Written Premium)
+    expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Written Premium (USD)`), 0)
+    comment: "Headline KPI. Fraction 0-1 (not a percentage value): gross incurred loss in USD divided by written gross premium in USD. Written premium proxy for earned premium. Includes general average."
+    synonyms:
+      - loss ratio
+      - incurred loss ratio
+      - gross loss ratio
+      - LR
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 1
+  - name: Net Incurred Loss Ratio (Written Premium)
+    expr: MEASURE(`Net Incurred Loss (USD)`) / NULLIF(MEASURE(`Written Premium (USD)`), 0)
+    comment: "Fraction 0-1 (not a percentage value): incurred loss net of booked recoveries divided by written gross premium, USD. Equals the gross ratio while recoveries are 0."
+    synonyms:
+      - net loss ratio
+      - loss ratio net of recoveries
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 1
+  - name: Paid Loss Ratio (Written Premium)
+    expr: MEASURE(`Paid Loss (USD)`) / NULLIF(MEASURE(`Written Premium (USD)`), 0)
+    comment: "Fraction 0-1 (not a percentage value): paid loss divided by written gross premium, USD."
+    synonyms:
+      - paid loss ratio
+      - paid LR
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 1
+  - name: Loss Ratio excl General Average (Written Premium)
+    expr: MEASURE(`Incurred Loss excl General Average (USD)`) / NULLIF(MEASURE(`Written Premium (USD)`), 0)
+    comment: "Fraction 0-1 (not a percentage value): gross incurred loss excluding general average claims divided by written gross premium, USD. The mature-year loss ratio with general average tracked separately."
+    synonyms:
+      - loss ratio ex GA
+      - loss ratio excluding general average
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 1
+  - name: Claim Frequency (per Policy)
+    expr: MEASURE(`Claim Count`) / NULLIF(MEASURE(`Policy Count`), 0)
+    comment: "Claims per policy (count ratio, not a fraction of premium). Proxy for claim frequency: no declared-value exposure is available."
+    synonyms:
+      - claim frequency
+      - claims per policy
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 3
+  - name: Average Claim Severity (USD)
+    expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Claim Count`), 0)
+    comment: "Gross incurred loss in USD per claim. Null when there are no claims."
+    synonyms:
+      - average claim size
+      - severity
+      - average incurred per claim
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+
+materialization:
+  mode: relaxed
+  schedule: every 6 hours
+  materialized_views:
+    - name: loss_ratio_by_year_client
+      type: aggregated
+      dimensions:
+        - Underwriting Year
+        - Client Name
+      measures:
+        - "*"
+      refresh_policy: auto
+      cluster_by:
+        auto: true
