@@ -29,7 +29,7 @@ joins:
 dimensions:
   - name: Underwriting Year
     expr: source.underwriting_year
-    comment: "Year of inception of the claim's policy (Gate 1 decision underwriting_year_rule)."
+    comment: "Year of inception of the claim's policy (Gate 1 decision underwriting_year_rule). Claims exist for 2021-2025 only; 2026 has policies but no claims. To show these measures beside mv_marine_cargo_loss_ratio_policy measures by year, aggregate each view in its own CTE grouped by Underwriting Year, then FULL OUTER JOIN the two CTEs USING the year and COALESCE the claim-detail values to 0, so 2026 stays in the answer. Never INNER JOIN, LEFT JOIN from this side, CROSS JOIN or select from both views in one query. A tie-out difference is the policy total minus the zero-filled claim-detail value."
     synonyms:
       - UW year
       - policy year
@@ -42,7 +42,7 @@ dimensions:
       - occurrence year
   - name: Conveyance
     expr: source.conveyance
-    comment: "Conveyance grouping of the claim: voyage route or storage location label (Gate 1 decision conveyance_source = risk location label; no vessel or voyage id is available). Claims are grouped by conveyance, not by occurrence."
+    comment: "Conveyance grouping of the claim: voyage route or storage location label (Gate 1 decision conveyance_source = risk location label; no vessel or voyage id is available). Claims are grouped by conveyance, not by occurrence. Filter on the exact label, e.g. `Conveyance` = 'Canada to Finland' (not ILIKE). There is no premium at conveyance grain: written premium beside a conveyance's incurred is the full written premium of the year or client from mv_marine_cargo_loss_ratio_policy, not the premium of the policies with claims on that conveyance."
     synonyms:
       - vessel
       - voyage
@@ -51,7 +51,7 @@ dimensions:
       - risk location
   - name: Claim Status
     expr: source.claim_status_code
-    comment: "Latest claim status: Open or Closed."
+    comment: "Latest claim status: Open or Closed. Filter with `Claim Status` = 'Open' or 'Closed' (not ILIKE). A split by status is one row per status value (group by Claim Status), not one column per status."
     synonyms:
       - status
       - open or closed
@@ -64,7 +64,7 @@ dimensions:
       - claim type
   - name: Currency Code
     expr: source.currency_code
-    comment: "ISO 4217 original (native) currency of the claim amounts: USD, GBP or EUR."
+    comment: "ISO 4217 original (native) currency of the claim amounts: USD, GBP or EUR. Filter on the exact code, e.g. `Currency Code` = 'USD' for dollar-denominated or 'GBP' for sterling claims (not ILIKE)."
     synonyms:
       - currency
       - original currency
@@ -80,7 +80,7 @@ dimensions:
       date_format: year_month_day
   - name: FX Rate Date
     expr: source.fx_rate_date
-    comment: "Date of the ECLIPSE FX rate used for the USD amounts (latest rate on or before the valuation date)."
+    comment: "Date of the ECLIPSE FX rate used for the USD amounts (latest rate on or before the valuation date). It is a claim attribute: show Claim Count per FX Rate Date here, and take total premium and incurred in USD from the single-row totals of mv_marine_cargo_loss_ratio_policy beside it."
     format:
       type: date
       date_format: year_month_day
@@ -100,7 +100,7 @@ dimensions:
     comment: "Local client party id of the insured (the reconciliation control key)."
   - name: Client Name
     expr: client.party_name
-    comment: "Insured client name. Claims never reference a broker office."
+    comment: "Insured client name. Claims never reference a broker office. To show these measures beside mv_marine_cargo_loss_ratio_policy measures per client, aggregate each view in its own CTE grouped by Client Name, FULL OUTER JOIN USING the name and COALESCE the claim-detail values to 0 (clients with no claims show 0)."
     synonyms:
       - client
       - insured
@@ -267,7 +267,7 @@ measures:
       abbreviation: compact
   - name: Conveyance Share of Incurred Loss
     expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Gross Incurred Loss All Conveyances (USD)`), 0)
-    comment: "Fraction 0-1 (not a percentage value) of gross incurred loss in USD that falls on the conveyance, within the other grouped dimensions. Not a loss ratio: there is no premium at conveyance grain."
+    comment: "Fraction 0-1 (not a percentage value) of gross incurred loss in USD that falls on the conveyance, within the other grouped dimensions. Not a loss ratio: there is no premium at conveyance grain. Per client, rows are client x conveyance from this view; to add the client's loss ratio, join the per-client loss ratio from mv_marine_cargo_loss_ratio_policy onto these rows by Client Name (drive from the claim rows)."
     synonyms:
       - share of incurred by conveyance
       - conveyance share

@@ -4,7 +4,7 @@
 # per-policy ratios. Premium basis: written gross premium (Gate 1 decision premium_basis);
 # earned / final adjusted premium is not available (Gate 1 decision earned_premium_data).
 version: 1.1
-comment: "Marine cargo premium and loss ratio by policy, underwriting year and client, in USD. One row per policy, including nil-claim policies (0 claim amounts, client shown as Unassigned). Premium is written gross premium, not earned or final adjusted premium, so every loss ratio here is on a written premium basis. Loss is case incurred (paid + outstanding) at the valuation date, no IBNR. Net of recoveries subtracts booked recoveries; recoveries are currently 0, so net equals gross. General average is tracked separately with its own measures. Claim conditions on policies (has an open claim, has a general average claim, claim on a given conveyance) are dimensions here (Has Open Claim, Has General Average Claim, Claim Conveyances), so premium and loss ratio for those policies need no other view. Claim-detail questions (severity per claim, recoveries, reserves by currency, status, conveyance or FX date) use mv_marine_cargo_loss_ratio_claim_financials. To show policy measures beside claim-detail measures, aggregate each view separately on the shared dimension (Underwriting Year, Client Name or Policy Number) and combine with FULL OUTER JOIN, filling missing claim values with 0 (underwriting year 2026 has policies but no claims); never join the two views row by row."
+comment: "Marine cargo premium and loss ratio by policy, underwriting year and client, in USD. One row per policy, including nil-claim policies (0 claim amounts, null Client Party ID, client name shown as Unassigned). Premium is written gross premium, not earned or final adjusted premium, so every loss ratio here is on a written premium basis. Loss is case incurred (paid + outstanding) at the valuation date, no IBNR. Net of recoveries subtracts booked recoveries; recoveries are currently 0, so net equals gross. General average is tracked separately with its own measures. Claim conditions on policies (has an open claim, has a general average claim, claim on a given conveyance) are dimensions here (Has Open Claim, Has General Average Claim, Claim Conveyances), so premium and loss ratio for those policies need no other view. Claim-detail questions (severity per claim, recoveries, reserves by currency, status, conveyance or FX date) use mv_marine_cargo_loss_ratio_claim_financials. To show policy measures beside claim-detail measures, aggregate each view separately on the shared dimension (Underwriting Year, Client Name or Policy Number) and combine with FULL OUTER JOIN, filling missing claim values with 0 (underwriting year 2026 has policies but no claims); never join the two views row by row."
 
 # tuning iteration 1 (step 6): policy-grain claim flags aggregated from fact_claim_financial
 # (one row per policy_id, so the LEFT JOIN keeps 219 policy rows; checked 2026-12-18).
@@ -42,7 +42,7 @@ joins:
 dimensions:
   - name: Underwriting Year
     expr: source.underwriting_year
-    comment: "Year of policy inception (Gate 1 decision underwriting_year_rule). Losses and premium are assigned to the year the policy was written. The latest year can be immature (few policies, no claims yet)."
+    comment: "Year of policy inception (Gate 1 decision underwriting_year_rule). Losses and premium are assigned to the year the policy was written. The latest year can be immature (few policies, no claims yet): 2026 has policies but no claims. To show these measures beside mv_marine_cargo_loss_ratio_claim_financials measures by year, aggregate each view in its own CTE grouped by Underwriting Year, then FULL OUTER JOIN the two CTEs USING the year and COALESCE the claim-detail values to 0, so 2026 stays in the answer. Never INNER JOIN, LEFT JOIN from the claim side, CROSS JOIN or select from both views in one query. A tie-out difference is the policy total minus the zero-filled claim-detail value."
     synonyms:
       - UW year
       - policy year
@@ -67,11 +67,11 @@ dimensions:
       type: date
       date_format: year_month_day
   - name: Client Party ID
-    expr: COALESCE(CAST(source.client_party_id AS STRING), 'Unassigned')
-    comment: "Local client party id (the reconciliation control key). Shown as Unassigned for the nil-claim policies, which have no client assignment; keep that group in per-client answers (do not filter it out)."
+    expr: source.client_party_id
+    comment: "Local client party id (the reconciliation control key). Null for the nil-claim policies, which have no client assignment: find them with `Client Party ID` IS NULL. In per-client answers keep the null group as its own row (do not filter it out). The claim view has the same id with no nulls."
   - name: Client Name
     expr: COALESCE(client.party_name, 'Unassigned')
-    comment: "Insured client name. Unassigned for the nil-claim policies, which have no client in the data (Gate 1 decision nil_claim_policy_client); their premium stays in totals."
+    comment: "Insured client name. Unassigned for the nil-claim policies, which have no client in the data (Gate 1 decision nil_claim_policy_client); their premium stays in totals. To show these measures beside claim-detail measures per client, aggregate each view in its own CTE grouped by Client Name, FULL OUTER JOIN USING the name and COALESCE the claim-detail values to 0 (clients with no claims show 0). For the top N clients by a measure use ORDER BY the measure DESC LIMIT N, not RANK."
     synonyms:
       - client
       - insured
@@ -85,7 +85,7 @@ dimensions:
       - claim free
   - name: Has Open Claim
     expr: COALESCE(source.has_open_claim, false)
-    comment: "True when the policy has at least one claim whose latest status is Open. Use it to filter policies that still have an open claim (premium, loss ratio, policy count of those policies)."
+    comment: "True when the policy has at least one claim whose latest status is Open. Use it to filter policies that still have an open claim (premium, loss ratio, policy count of those policies). It filters policies only: the reserves, counts or dates of the open claims themselves come from mv_marine_cargo_loss_ratio_claim_financials with `Claim Status` = 'Open'."
     synonyms:
       - policies with open claims
       - open claim on policy
@@ -99,7 +99,7 @@ dimensions:
       - suffered general average
   - name: Claim Conveyances
     expr: COALESCE(source.claim_conveyances, array())
-    comment: "Array of the distinct conveyances (voyage route or storage location) of the policy's claims; empty for nil-claim policies. Filter policies with a claim on a conveyance with array_contains(`Claim Conveyances`, '<conveyance>'), e.g. 'Canada to Finland' or 'Fictional Harbour Terminal'."
+    comment: "Array of the distinct conveyances (voyage route or storage location) of the policy's claims; empty for nil-claim policies. Filter policies with a claim on a conveyance with array_contains(`Claim Conveyances`, '<conveyance>') on the exact value, e.g. 'Canada to Finland' or 'Fictional Harbour Terminal'; do not use exists() with ILIKE."
     synonyms:
       - claim voyage
       - claim location
@@ -168,7 +168,7 @@ measures:
       abbreviation: compact
   - name: Outstanding Claim Reserve (USD)
     expr: SUM(source.outstanding_usd)
-    comment: "Case outstanding reserve in USD at the valuation date."
+    comment: "Policy total of the case outstanding reserve in USD at the valuation date. For case reserves by year, status, currency or claim (also beside the loss ratio) use Outstanding Claim Reserve (USD) in mv_marine_cargo_loss_ratio_claim_financials and combine per view on the shared dimension."
     synonyms:
       - outstanding
       - case reserve
@@ -262,7 +262,7 @@ measures:
         places: 3
   - name: Average Claim Severity (USD)
     expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Claim Count`), 0)
-    comment: "Policy-total gross incurred loss in USD divided by the policy claim count. Null when there are no claims. For average claim size or severity per client, conveyance or claim attribute use Average Claim Severity (USD) in mv_marine_cargo_loss_ratio_claim_financials (claim detail)."
+    comment: "Policy-total gross incurred loss in USD divided by the policy claim count. Null when there are no claims (for example nil-claim policies): return the measure as is and do not substitute 0. For average claim size or severity per client, conveyance or claim attribute use Average Claim Severity (USD) in mv_marine_cargo_loss_ratio_claim_financials (claim detail)."
     synonyms:
       - average claim size
       - severity

@@ -100,5 +100,73 @@
       "correct": 81,
       "n": 105
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "revert Client Party ID COALESCE to source.client_party_id; comment: null for nil-claim policies, keep null group",
+        "questions": [
+          "b-037",
+          "x-030",
+          "b-014"
+        ],
+        "step": 5,
+        "view": "mv_marine_cargo_loss_ratio_policy"
+      },
+      {
+        "change": "comments: Average Claim Severity NULL not 0; Has Open Claim filters policies only; Claim Conveyances exact array_contains; Outstanding Claim Reserve redirect to claim detail",
+        "questions": [
+          "b-035",
+          "x-027",
+          "x-009",
+          "x-032"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_policy"
+      },
+      {
+        "change": "Underwriting Year and Client Name comments: per-view CTE, FULL OUTER JOIN USING, COALESCE claim values to 0; top N with LIMIT",
+        "questions": [
+          "x-001",
+          "x-004",
+          "x-005",
+          "x-013",
+          "x-022",
+          "x-031",
+          "x-036",
+          "x-038",
+          "x-042",
+          "x-043"
+        ],
+        "step": 1,
+        "view": "both"
+      },
+      {
+        "change": "comments: Conveyance exact match and full-year premium; Claim Status one row per status; Currency Code exact code; FX Rate Date claim count + policy totals; Conveyance Share drive from claim rows",
+        "questions": [
+          "x-003",
+          "x-018",
+          "x-041",
+          "x-025",
+          "x-040"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claim_financials"
+      }
+    ],
+    "eval_run_id": "01f1fa9eea361bf19efa9b018b2507fc",
+    "holdout": {
+      "accuracy": 0.8275862068965517,
+      "correct": 24,
+      "n": 29
+    },
+    "iteration": 2,
+    "label": "iteration_02",
+    "started_at": "2026-12-18T04:53:06+00:00",
+    "tuning": {
+      "accuracy": 0.780952380952381,
+      "correct": 82,
+      "n": 105
+    }
   }
 ]
