@@ -1,0 +1,105 @@
+{
+  "config": {
+    "sample_questions": [
+      {
+        "id": "028ab6df8df55c96a1c2e5af09789578",
+        "question": [
+          "What is the gross incurred loss ratio on written premium by underwriting year?"
+        ]
+      },
+      {
+        "id": "468b3d4ffbc457d7931951d513d86eea",
+        "question": [
+          "How many open claims are there by client?"
+        ]
+      },
+      {
+        "id": "4b58f1e79d335867a271b55672278c9c",
+        "question": [
+          "What are paid loss and outstanding claim reserve by claim status?"
+        ]
+      },
+      {
+        "id": "4d69c5b12d98587d8e4c6df6141a21b6",
+        "question": [
+          "How does gross incurred loss split by conveyance, and what share of incurred loss does each conveyance have?"
+        ]
+      },
+      {
+        "id": "6b5c4c69be0f525d9d698076edb5ef8a",
+        "question": [
+          "What is the written premium and gross incurred loss by underwriting year?"
+        ]
+      },
+      {
+        "id": "b2607ef02d3d5d7daf56e19158de9f49",
+        "question": [
+          "What is the paid-to-incurred ratio by underwriting year?"
+        ]
+      },
+      {
+        "id": "c0fc575df6e15ee49fd2ce22cdf5dc1e",
+        "question": [
+          "Which clients have the highest gross incurred loss ratio?"
+        ]
+      },
+      {
+        "id": "dfa4994813405364b9c7de7dc6adc588",
+        "question": [
+          "What is the claim frequency per policy and the average claim severity by underwriting year?"
+        ]
+      },
+      {
+        "id": "f16e2e1c31555e0abdd2578bdde10d50",
+        "question": [
+          "How much general average incurred loss is there, and what is the loss ratio excluding general average?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "description": [
+          "Marine cargo claim financials by conveyance, underwriting year, client, claim status, general average population and currency: incurred, paid, outstanding and recoveries in USD and in original currency, claim counts, severity and paid-to-incurred. One row per claim and claim currency at the valuation date. USD uses the ECLIPSE rate on or before the valuation date. Original currency amounts are only shown when the query is grouped or filtered to one currency. There is no premium at claim or conveyance grain, so this view has no loss ratio."
+        ],
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+      },
+      {
+        "description": [
+          "Marine cargo premium and loss ratio by policy, underwriting year and client, in USD. One row per policy, including nil-claim policies (0 claim amounts, client shown as Unassigned). Premium is written gross premium, not earned or final adjusted premium, so every loss ratio here is on a written premium basis. Loss is case incurred (paid + outstanding) at the valuation date, no IBNR. Net of recoveries subtracts booked recoveries; recoveries are currently 0, so net equals gross. General average is tracked separately with its own measures."
+        ],
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+      }
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [
+      {
+        "id": "f5b8e0340b6650c6bb7a5cfae78460b6",
+        "question": [
+          "Which 5 clients have the highest gross incurred loss ratio?"
+        ],
+        "sql": [
+          "SELECT `Client Name`,\n",
+          "  MEASURE(`Written Premium (USD)`) AS written_premium_usd,\n",
+          "  MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_loss_usd,\n",
+          "  MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio\n",
+          "FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy\n",
+          "GROUP BY ALL\n",
+          "ORDER BY gross_incurred_loss_ratio DESC\n",
+          "LIMIT 5"
+        ]
+      }
+    ],
+    "text_instructions": [
+      {
+        "content": [
+          "If a user asks for 'loss ratio' without saying gross, net, paid or excluding general average, use Gross Incurred Loss Ratio (Written Premium) and say it is on a written premium basis."
+        ],
+        "id": "c086c407da44535193c7a6669c831f49"
+      }
+    ]
+  },
+  "version": 2
+}

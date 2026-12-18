@@ -1,0 +1,13 @@
+domains:
+- name: marine_cargo_loss_ratio
+  description: Marine cargo premium, claims and loss ratio on a written premium basis,
+    by underwriting year, client and conveyance.
+  subdomains:
+  - name: claims
+    metric_views:
+    - mv_marine_cargo_loss_ratio_claim_financials
+    agent: marine_cargo_loss_ratio_agent
+  - name: loss_ratio
+    metric_views:
+    - mv_marine_cargo_loss_ratio_policy
+    agent: marine_cargo_loss_ratio_agent
