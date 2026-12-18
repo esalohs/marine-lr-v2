@@ -6,7 +6,7 @@
 # data_model_summary.md: fact_claim_financial -> fact_policy_loss_ratio is fact-to-fact
 # -> no join here.
 version: 1.1
-comment: "Marine cargo claim financials by conveyance, underwriting year, client, claim status, general average population and currency: incurred, paid, outstanding and recoveries in USD and in original currency, claim counts, severity and paid-to-incurred. One row per claim and claim currency at the valuation date. USD uses the ECLIPSE rate on or before the valuation date. Original currency amounts are only shown when the query is grouped or filtered to one currency. There is no premium at claim or conveyance grain, so this view has no loss ratio. This is the claim-detail view: average claim size or severity, recoveries, reserves, open claims, currency, conveyance and FX date questions use it. Paid, outstanding, incurred, severity and recoveries also exist in mv_marine_cargo_loss_ratio_policy as policy totals; use those only beside premium or loss ratio, or for policy conditions. To put premium or loss ratio beside a measure from this view, aggregate each view separately on the shared dimension (Underwriting Year, Client Name or Policy Number only) and combine with FULL OUTER JOIN, filling missing claim values with 0; claims exist for underwriting years 2021-2025 only, so 2026 has premium but 0 claims. Never join the two views row by row or on Client Party ID."
+comment: "Marine cargo claim financials by conveyance, underwriting year, client, claim status, general average population and currency: incurred, paid, outstanding and recoveries in USD and in original currency, claim counts, severity and paid-to-incurred. One row per claim and claim currency at the valuation date. USD uses the ECLIPSE rate on or before the valuation date. Original currency amounts are only shown when the query is grouped or filtered to one currency. There is no premium at claim or conveyance grain, so this view has no loss ratio. This is the claim-detail view: average claim size or severity, recoveries, reserves, open claims, currency, conveyance and FX date questions use it. Paid, outstanding, incurred, severity and recoveries also exist in mv_marine_cargo_loss_ratio_policy as policy totals; use those only beside premium or loss ratio, or for policy conditions. To put premium or loss ratio beside a measure from this view, aggregate each view separately on the shared dimension (Underwriting Year, Client Name or Policy Number only) and combine with FULL OUTER JOIN; claims exist for underwriting years 2021-2025 only, so 2026 has premium but 0 claims. Zero-fill only the claim counts (Claim Count, Open Claim Count); leave every other value from this view (amounts, ratios, averages, original-currency values) as the measure returns it, NULL where there are no claims. Never join the two views row by row or on Client Party ID."
 
 source: ${source_catalog}.${source_schema}.fact_claim_financial
 
@@ -29,7 +29,7 @@ joins:
 dimensions:
   - name: Underwriting Year
     expr: source.underwriting_year
-    comment: "Year of inception of the claim's policy (Gate 1 decision underwriting_year_rule). Claims exist for 2021-2025 only; 2026 has policies but no claims. To show these measures beside mv_marine_cargo_loss_ratio_policy measures by year, aggregate each view in its own CTE grouped by Underwriting Year, then FULL OUTER JOIN the two CTEs USING the year and COALESCE the claim-detail values to 0, so 2026 stays in the answer. Never INNER JOIN, LEFT JOIN from this side, CROSS JOIN or select from both views in one query. A tie-out difference is the policy total minus the zero-filled claim-detail value."
+    comment: "Year of inception of the claim's policy (Gate 1 decision underwriting_year_rule). Claims exist for 2021-2025 only; 2026 has policies but no claims. To show these measures beside mv_marine_cargo_loss_ratio_policy measures by year, aggregate each view in its own CTE grouped by Underwriting Year, then FULL OUTER JOIN the two CTEs USING the year, so 2026 stays in the answer. COALESCE to 0 only the claim counts (Claim Count, Open Claim Count); leave every other column from this view (amounts, ratios, averages, original-currency values) as the measure returns it, NULL for 2026. Never INNER JOIN, LEFT JOIN from this side, CROSS JOIN or select from both views in one query. A tie-out difference is the policy total minus COALESCE(claim-detail value, 0), applied inside the difference only."
     synonyms:
       - UW year
       - policy year
@@ -100,7 +100,7 @@ dimensions:
     comment: "Local client party id of the insured (the reconciliation control key)."
   - name: Client Name
     expr: client.party_name
-    comment: "Insured client name. Claims never reference a broker office. To show these measures beside mv_marine_cargo_loss_ratio_policy measures per client, aggregate each view in its own CTE grouped by Client Name, FULL OUTER JOIN USING the name and COALESCE the claim-detail values to 0 (clients with no claims show 0)."
+    comment: "Insured client name. Claims never reference a broker office. To show these measures beside mv_marine_cargo_loss_ratio_policy measures per client, aggregate each view in its own CTE grouped by Client Name, FULL OUTER JOIN USING the name. COALESCE to 0 only the claim counts (clients with no claims show 0 claims); leave every other value from this view NULL for them. Top N clients by a policy measure (e.g. premium): rank them in the mv_marine_cargo_loss_ratio_policy CTE with ORDER BY the measure DESC LIMIT N (exactly N rows), not RANK(), then join this view's values to those N clients."
     synonyms:
       - client
       - insured
@@ -153,7 +153,7 @@ measures:
       abbreviation: compact
   - name: Outstanding Claim Reserve (USD)
     expr: SUM(source.outstanding_usd)
-    comment: "Case outstanding reserve in USD at the valuation date."
+    comment: "Case outstanding reserve in USD at the valuation date. Use this claim-detail measure for case reserves beside the loss ratio (loss ratio from mv_marine_cargo_loss_ratio_policy, combined per view on the shared dimension)."
     synonyms:
       - outstanding
       - case reserve

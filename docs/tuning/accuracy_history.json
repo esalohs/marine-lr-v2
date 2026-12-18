@@ -168,5 +168,83 @@
       "correct": 82,
       "n": 105
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "narrow zero-fill: Underwriting Year, Client Name and view comments COALESCE only claim counts; other claim-detail values stay NULL; tie-out difference COALESCE inside the difference only",
+        "questions": [
+          "x-011",
+          "x-012",
+          "x-015",
+          "x-019",
+          "x-020",
+          "x-021",
+          "x-029",
+          "x-033",
+          "x-032",
+          "x-043",
+          "x-022",
+          "x-042"
+        ],
+        "step": 1,
+        "view": "both"
+      },
+      {
+        "change": "revert Outstanding Claim Reserve (USD) comment to plan 01 text",
+        "questions": [
+          "b-032"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_policy"
+      },
+      {
+        "change": "Client Party ID comment: filter IS NOT NULL in tie-outs against claim detail",
+        "questions": [
+          "x-030"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_policy"
+      },
+      {
+        "change": "view comment: severity NULL for nil-claim policies; array_contains example",
+        "questions": [
+          "b-035",
+          "x-009"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_policy"
+      },
+      {
+        "change": "top N clients LIMIT N: claim Client Name and policy Written Premium (USD) comments",
+        "questions": [
+          "x-005"
+        ],
+        "step": 1,
+        "view": "both"
+      },
+      {
+        "change": "Outstanding Claim Reserve (USD): case reserves beside the loss ratio",
+        "questions": [
+          "x-032"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claim_financials"
+      }
+    ],
+    "eval_run_id": "01f1faa5ee2d1961a18ea6879e289a5c",
+    "holdout": {
+      "accuracy": 0.8275862068965517,
+      "correct": 24,
+      "n": 29
+    },
+    "iteration": 3,
+    "label": "iteration_03",
+    "started_at": "2026-12-18T05:43:19+00:00",
+    "tuning": {
+      "accuracy": 0.8952380952380953,
+      "correct": 94,
+      "n": 105
+    }
   }
 ]
