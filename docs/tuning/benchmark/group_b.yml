@@ -1,0 +1,341 @@
+# View group B benchmark (session 10b): mv_marine_cargo_loss_ratio_policy
+# Every expected_sql was rendered (target tokens) and run read-only on the project warehouse; all reached SUCCEEDED on 2026-12-18.
+# Ratios are fractions 0-1. Recoveries are 0 in the data, so net equals gross.
+- id: b-001
+  question: What is our total gross written premium across the whole marine cargo book?
+  expected_sql: SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Written Premium (USD)
+- id: b-002
+  question: How many cargo policies do we have in total, including the ones with no claims?
+  expected_sql: SELECT MEASURE(`Policy Count`) AS policy_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Policy Count
+- id: b-003
+  question: What is the overall incurred loss ratio for the portfolio?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss Ratio (Written Premium)
+  - kpi:loss_ratio
+- id: b-004
+  question: What is the total case incurred loss before recoveries?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss (USD)
+- id: b-005
+  question: How much have we actually paid out on claims to date?
+  expected_sql: SELECT MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Paid Loss (USD)
+- id: b-006
+  question: What is the total outstanding case reserve still held on the book?
+  expected_sql: SELECT MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Outstanding Claim Reserve (USD)
+- id: b-007
+  question: How many claims are there across all policies?
+  expected_sql: SELECT MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Claim Count
+- id: b-008
+  question: Show the loss ratio by underwriting year.
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss Ratio (Written Premium)
+  - dimension:Underwriting Year
+- id: b-009
+  question: How has written premium developed year of account by year of account?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Written Premium (USD)
+  - dimension:Underwriting Year
+- id: b-010
+  question: What was the paid loss ratio for the 2023 underwriting year?
+  expected_sql: SELECT MEASURE(`Paid Loss Ratio (Written Premium)`) AS paid_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2023
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Paid Loss Ratio (Written Premium)
+  - dimension:Underwriting Year
+- id: b-011
+  question: Give me claim counts and policy counts per underwriting year.
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Claim Count`) AS claim_count, MEASURE(`Policy Count`) AS policy_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Claim Count
+  - measure:Policy Count
+  - dimension:Underwriting Year
+- id: b-012
+  question: Which 5 insureds have the highest gross incurred loss?
+  expected_sql: SELECT `Client Name`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY gross_incurred_usd DESC LIMIT 5
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss (USD)
+  - dimension:Client Name
+- id: b-013
+  question: Break down written premium by client.
+  expected_sql: SELECT `Client Name`, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY written_premium_usd DESC
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Written Premium (USD)
+  - dimension:Client Name
+- id: b-014
+  question: What is the loss ratio for each client party id?
+  expected_sql: SELECT `Client Party ID`, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Client Party ID`
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss Ratio (Written Premium)
+  - dimension:Client Party ID
+- id: b-015
+  question: 'Compare policies with claims against claim-free policies: how many of each and how much premium?'
+  expected_sql: SELECT `Has Claims`, MEASURE(`Policy Count`) AS policy_count, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Has Claims`
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Policy Count
+  - measure:Written Premium (USD)
+  - dimension:Has Claims
+- id: b-016
+  question: List the 10 policies with the largest incurred losses and their policy reference.
+  expected_sql: SELECT `Policy Number`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY gross_incurred_usd DESC LIMIT 10
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss (USD)
+  - dimension:Policy Number
+- id: b-017
+  question: What is the loss ratio for Prairie Grain Co?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Name` = 'Prairie Grain Co'
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss Ratio (Written Premium)
+  - dimension:Client Name
+- id: b-018
+  question: How much premium did policy 91001M21 write and what did it incur?
+  expected_sql: SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Number` = '91001M21'
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Written Premium (USD)
+  - measure:Gross Incurred Loss (USD)
+  - dimension:Policy Number
+- id: b-019
+  question: What were total incurred losses for policies that incepted in 2024?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Inception Date` >= DATE'2024-01-01' AND `Policy Inception Date` < DATE'2025-01-01'
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss (USD)
+  - dimension:Policy Inception Date
+- id: b-020
+  question: How many policies expire during 2026 and how much premium do they carry?
+  expected_sql: SELECT MEASURE(`Policy Count`) AS policy_count, MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Policy Expiration Date` >= DATE'2026-01-01' AND `Policy Expiration Date` < DATE'2027-01-01'
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Policy Count
+  - measure:Written Premium (USD)
+  - dimension:Policy Expiration Date
+- id: b-021
+  question: Show policy count by inception month.
+  expected_sql: SELECT DATE_TRUNC('MONTH', `Policy Inception Date`) AS inception_month, MEASURE(`Policy Count`) AS policy_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY inception_month
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Policy Count
+  - dimension:Policy Inception Date
+- id: b-022
+  question: What is the net loss ratio after recoveries for the whole account?
+  expected_sql: SELECT MEASURE(`Net Incurred Loss Ratio (Written Premium)`) AS net_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Net Incurred Loss Ratio (Written Premium)
+  - kpi:net_loss_ratio
+- id: b-023
+  question: What is the loss ratio when general average claims are stripped out, by underwriting year?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Loss Ratio excl General Average (Written Premium)`) AS loss_ratio_excl_ga FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Loss Ratio excl General Average (Written Premium)
+  - dimension:Underwriting Year
+- id: b-024
+  question: How many claims do we get per policy on average, by year of account?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Claim Frequency (per Policy)`) AS claims_per_policy FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Claim Frequency (per Policy)
+  - dimension:Underwriting Year
+  - kpi:claim_frequency
+- id: b-025
+  question: What is the average incurred cost per claim overall?
+  expected_sql: SELECT MEASURE(`Average Claim Severity (USD)`) AS avg_claim_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Average Claim Severity (USD)
+  - kpi:average_claim_severity
+- id: b-026
+  question: Compare the paid loss ratio with the incurred loss ratio for each underwriting year.
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Paid Loss Ratio (Written Premium)`) AS paid_loss_ratio, MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Paid Loss Ratio (Written Premium)
+  - measure:Gross Incurred Loss Ratio (Written Premium)
+  - dimension:Underwriting Year
+- id: b-027
+  question: What's our GWP?
+  expected_sql: SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Written Premium (USD)
+- id: b-028
+  question: How much salvage and subrogation have we booked?
+  expected_sql: SELECT MEASURE(`Recoveries (USD)`) AS recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Recoveries (USD)
+- id: b-029
+  question: What is the total GA incurred on the cargo book?
+  expected_sql: SELECT MEASURE(`General Average Incurred (USD)`) AS general_average_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:General Average Incurred (USD)
+- id: b-030
+  question: What is incurred ex GA by year of account?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Incurred Loss excl General Average (USD)`) AS incurred_excl_ga_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Incurred Loss excl General Average (USD)
+  - dimension:Underwriting Year
+- id: b-031
+  question: What is the incurred net of recoveries per assured?
+  expected_sql: SELECT `Client Name`, MEASURE(`Net Incurred Loss (USD)`) AS net_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY net_incurred_usd DESC
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Net Incurred Loss (USD)
+  - dimension:Client Name
+- id: b-032
+  question: What is the OS by UW year?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Outstanding Claim Reserve (USD)
+  - dimension:Underwriting Year
+- id: b-033
+  question: What is the LR on the 2021 year of account?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2021
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss Ratio (Written Premium)
+  - dimension:Underwriting Year
+- id: b-034
+  question: How much premium sits on policies with no client assigned?
+  expected_sql: SELECT MEASURE(`Written Premium (USD)`) AS written_premium_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Name` = 'Unassigned'
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Written Premium (USD)
+  - dimension:Client Name
+- id: b-035
+  question: What is the average claim severity for claim-free policies?
+  expected_sql: SELECT MEASURE(`Average Claim Severity (USD)`) AS avg_claim_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Has Claims` = 'Nil Claim'
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Average Claim Severity (USD)
+  - dimension:Has Claims
+- id: b-036
+  question: What is the loss ratio for the 2026 underwriting year so far?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2026
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss Ratio (Written Premium)
+  - dimension:Underwriting Year
+- id: b-037
+  question: How many policies have no client party id recorded?
+  expected_sql: SELECT MEASURE(`Policy Count`) AS policy_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Party ID` IS NULL
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Policy Count
+  - dimension:Client Party ID
+- id: b-038
+  question: Show gross and net incurred loss side by side for each underwriting year.
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd, MEASURE(`Net Incurred Loss (USD)`) AS net_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss (USD)
+  - measure:Net Incurred Loss (USD)
+  - dimension:Underwriting Year
+  - edge:recoveries_zero
+- id: b-039
+  question: For Prairie Grain Co, show paid, outstanding and total incurred by underwriting year.
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Paid Loss (USD)`) AS paid_usd, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Client Name` = 'Prairie Grain Co' GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Paid Loss (USD)
+  - measure:Outstanding Claim Reserve (USD)
+  - measure:Gross Incurred Loss (USD)
+  - dimension:Underwriting Year
+  - dimension:Client Name
+- id: b-040
+  question: Excluding 2021, what is the loss ratio across the remaining underwriting years combined?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss Ratio (Written Premium)`) AS gross_incurred_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` <> 2021
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Gross Incurred Loss Ratio (Written Premium)
+  - dimension:Underwriting Year
+- id: b-041
+  question: How much general average incurred is there by client, for clients with any?
+  expected_sql: SELECT `Client Name`, MEASURE(`General Average Incurred (USD)`) AS general_average_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy GROUP BY ALL HAVING MEASURE(`General Average Incurred (USD)`) > 0 ORDER BY general_average_incurred_usd DESC
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:General Average Incurred (USD)
+  - dimension:Client Name
+- id: b-042
+  question: What was the claim frequency on policies written in 2022?
+  expected_sql: SELECT MEASURE(`Claim Frequency (per Policy)`) AS claims_per_policy FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy WHERE `Underwriting Year` = 2022
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_policy
+  - measure:Claim Frequency (per Policy)
+  - dimension:Underwriting Year

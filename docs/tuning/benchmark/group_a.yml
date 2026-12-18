@@ -1,0 +1,195 @@
+# Benchmark questions, view group A (session 10a, build run 929557016731074)
+# View: mv_marine_cargo_loss_ratio_claim_financials (first half of manifest.json by name)
+# expected_sql is tokenized (${target_catalog}.${target_schema}); every statement ran read-only SUCCEEDED on 2026-12-18
+- id: a-001
+  question: How many cargo claims do we have in total?
+  expected_sql: SELECT MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Claim Count]
+- id: a-002
+  question: What is our total gross incurred loss in US dollars?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (USD)]
+- id: a-003
+  question: How much have we paid out on claims so far, in USD?
+  expected_sql: SELECT MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Paid Loss (USD)]
+- id: a-004
+  question: What is the total outstanding reserve on our claims in USD?
+  expected_sql: SELECT MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Outstanding Claim Reserve (USD)]
+- id: a-005
+  question: How many claims are still open right now?
+  expected_sql: SELECT MEASURE(`Open Claim Count`) AS open_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Open Claim Count]
+- id: a-006
+  question: What is the total incurred loss in dollars after taking off recoveries?
+  expected_sql: SELECT MEASURE(`Net Incurred Loss (USD)`) AS net_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Net Incurred Loss (USD)]
+- id: a-007
+  question: What is the total general average incurred loss in USD?
+  expected_sql: SELECT MEASURE(`General Average Incurred (USD)`) AS ga_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_claim_financials, measure:General Average Incurred (USD)]
+- id: a-008
+  question: What is incurred loss in USD if we leave out general average claims?
+  expected_sql: SELECT MEASURE(`Incurred Loss excl General Average (USD)`) AS incurred_ex_ga_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:simple, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Incurred Loss excl General Average (USD)]
+- id: a-009
+  question: Break down gross incurred loss in USD by conveyance.
+  expected_sql: SELECT `Conveyance`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (USD), dimension:Conveyance]
+- id: a-010
+  question: Show the number of claims and the paid loss in USD for open and for closed claims.
+  expected_sql: SELECT `Claim Status`, MEASURE(`Claim Count`) AS claim_count, MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Claim Count, measure:Paid Loss (USD), dimension:Claim Status]
+- id: a-011
+  question: Which 10 clients have the highest gross incurred loss in USD?
+  expected_sql: SELECT `Client Name`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY gross_incurred_usd DESC LIMIT 10
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (USD), dimension:Client Name]
+- id: a-012
+  question: How many claims do we have in each claim currency?
+  expected_sql: SELECT `Currency Code`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Claim Count, dimension:Currency Code]
+- id: a-013
+  question: Show gross incurred loss in original currency for each currency.
+  expected_sql: SELECT `Currency Code`, MEASURE(`Gross Incurred Loss (Original Currency)`) AS gross_incurred_orig FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (Original Currency), dimension:Currency Code]
+- id: a-014
+  question: What is the paid loss in native currency, split by currency?
+  expected_sql: SELECT `Currency Code`, MEASURE(`Paid Loss (Original Currency)`) AS paid_orig FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Paid Loss (Original Currency), dimension:Currency Code]
+- id: a-015
+  question: Show the outstanding reserve in original currency for each claim currency.
+  expected_sql: SELECT `Currency Code`, MEASURE(`Outstanding Claim Reserve (Original Currency)`) AS outstanding_orig FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Outstanding Claim Reserve (Original Currency), dimension:Currency Code]
+- id: a-016
+  question: What is net incurred loss in pounds for our GBP claims?
+  expected_sql: SELECT MEASURE(`Net Incurred Loss (Original Currency)`) AS net_incurred_gbp FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'GBP'
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Net Incurred Loss (Original Currency), dimension:Currency Code]
+- id: a-017
+  question: How much have we recovered in euros on EUR claims?
+  expected_sql: SELECT MEASURE(`Recoveries (Original Currency)`) AS recoveries_eur FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'EUR'
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Recoveries (Original Currency), dimension:Currency Code]
+- id: a-018
+  question: Compare claim count and gross incurred loss in USD between general average and other claims.
+  expected_sql: SELECT `Claim Population`, MEASURE(`Claim Count`) AS claim_count, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Claim Count, measure:Gross Incurred Loss (USD), dimension:Claim Population]
+- id: a-019
+  question: Show gross incurred loss in USD for each underwriting year.
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (USD), dimension:Underwriting Year]
+- id: a-020
+  question: How many claims occurred in each accident year?
+  expected_sql: SELECT `Accident Year`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Accident Year`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Claim Count, dimension:Accident Year]
+- id: a-021
+  question: What was the paid loss in USD on claims from underwriting year 2023?
+  expected_sql: SELECT MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2023
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Paid Loss (USD), dimension:Underwriting Year]
+- id: a-022
+  question: How does the outstanding reserve in USD trend across underwriting years?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Outstanding Claim Reserve (USD), dimension:Underwriting Year]
+- id: a-023
+  question: Show the number of claims per underwriting year, split into open and closed.
+  expected_sql: SELECT `Underwriting Year`, `Claim Status`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`, `Claim Status`
+  tags: [type:time, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Claim Count, dimension:Underwriting Year, dimension:Claim Status]
+- id: a-024
+  question: What is the average incurred loss per claim in USD across the whole book?
+  expected_sql: SELECT MEASURE(`Average Claim Severity (USD)`) AS avg_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Average Claim Severity (USD)]
+- id: a-025
+  question: What share of incurred has been paid, by underwriting year?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Paid-to-Incurred Ratio`) AS paid_to_incurred FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Paid-to-Incurred Ratio, dimension:Underwriting Year]
+- id: a-026
+  question: What percentage of total incurred loss does each conveyance account for?
+  expected_sql: SELECT `Conveyance`, MEASURE(`Conveyance Share of Incurred Loss`) AS conveyance_share FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Conveyance Share of Incurred Loss, dimension:Conveyance]
+- id: a-027
+  question: For each conveyance, show its gross incurred loss in USD next to the total incurred across all conveyances.
+  expected_sql: SELECT `Conveyance`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd, MEASURE(`Gross Incurred Loss All Conveyances (USD)`) AS gross_incurred_all_conveyances_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (USD), measure:Gross Incurred Loss All Conveyances (USD), dimension:Conveyance]
+- id: a-028
+  question: What is the average claim severity in USD on each conveyance?
+  expected_sql: SELECT `Conveyance`, MEASURE(`Average Claim Severity (USD)`) AS avg_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:ratio, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Average Claim Severity (USD), dimension:Conveyance]
+- id: a-029
+  question: What were total losses for UW year 2024?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2024
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (USD), dimension:Underwriting Year]
+- id: a-030
+  question: Show case reserves by risk location.
+  expected_sql: SELECT `Conveyance`, MEASURE(`Outstanding Claim Reserve (USD)`) AS outstanding_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Outstanding Claim Reserve (USD), dimension:Conveyance]
+- id: a-031
+  question: What is the settlement ratio for open versus closed claims?
+  expected_sql: SELECT `Claim Status`, MEASURE(`Paid-to-Incurred Ratio`) AS paid_to_incurred FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Paid-to-Incurred Ratio, dimension:Claim Status]
+- id: a-032
+  question: What is the average claim size for each assured?
+  expected_sql: SELECT `Client Name`, MEASURE(`Average Claim Severity (USD)`) AS avg_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Average Claim Severity (USD), dimension:Client Name]
+- id: a-033
+  question: Show GA incurred by year of account.
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`General Average Incurred (USD)`) AS ga_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_claim_financials, measure:General Average Incurred (USD), dimension:Underwriting Year]
+- id: a-034
+  question: What is particular average incurred, by vessel or voyage?
+  expected_sql: SELECT `Conveyance`, MEASURE(`Incurred Loss excl General Average (USD)`) AS incurred_ex_ga_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Incurred Loss excl General Average (USD), dimension:Conveyance]
+- id: a-035
+  question: How much gross incurred loss in USD does Prairie Grain Co have?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Client Name` = 'Prairie Grain Co'
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (USD), dimension:Client Name]
+- id: a-036
+  question: How many claims and how much gross incurred loss in USD are there for client party id 2013?
+  expected_sql: SELECT MEASURE(`Claim Count`) AS claim_count, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Client Party ID` = 2013
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Claim Count, measure:Gross Incurred Loss (USD), dimension:Client Party ID]
+- id: a-037
+  question: What has been paid in USD on claims under policy 95037M22?
+  expected_sql: SELECT MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Policy Number` = '95037M22'
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Paid Loss (USD), dimension:Policy Number]
+- id: a-038
+  question: What are the incurred and paid amounts in USD for broker claim B080195037M22AAA?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd, MEASURE(`Paid Loss (USD)`) AS paid_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Broker Claim Number` = 'B080195037M22AAA'
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (USD), measure:Paid Loss (USD), dimension:Broker Claim Number]
+- id: a-039
+  question: For GBP claims, how many are open and what is the outstanding reserve in pounds?
+  expected_sql: SELECT MEASURE(`Open Claim Count`) AS open_claims, MEASURE(`Outstanding Claim Reserve (Original Currency)`) AS outstanding_gbp FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'GBP'
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Open Claim Count, measure:Outstanding Claim Reserve (Original Currency), dimension:Currency Code]
+- id: a-040
+  question: What is incurred loss excluding general average in USD on the Canada to Finland conveyance?
+  expected_sql: SELECT MEASURE(`Incurred Loss excl General Average (USD)`) AS incurred_ex_ga_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Conveyance` = 'Canada to Finland'
+  tags: [type:filter, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Incurred Loss excl General Average (USD), dimension:Conveyance]
+- id: a-041
+  question: What valuation date are the claim balances as at?
+  expected_sql: SELECT `Valued As Of` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_claim_financials, dimension:Valued As Of]
+- id: a-042
+  question: Which FX rate date was used to convert claim amounts into USD?
+  expected_sql: SELECT `FX Rate Date` FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_claim_financials, dimension:FX Rate Date]
+- id: a-043
+  question: What is the total gross incurred loss in original currency across all claims, without splitting by currency?
+  expected_sql: SELECT MEASURE(`Gross Incurred Loss (Original Currency)`) AS gross_incurred_orig FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (Original Currency)]
+- id: a-044
+  question: How much have we recovered in USD in each underwriting year?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Recoveries (USD)`) AS recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Recoveries (USD), dimension:Underwriting Year]
+- id: a-045
+  question: Compare gross and net incurred loss in USD for general average and other claims.
+  expected_sql: SELECT `Claim Population`, MEASURE(`Gross Incurred Loss (USD)`) AS gross_incurred_usd, MEASURE(`Net Incurred Loss (USD)`) AS net_incurred_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Gross Incurred Loss (USD), measure:Net Incurred Loss (USD), dimension:Claim Population]
+- id: a-046
+  question: What is the average claim severity in USD for open EUR claims?
+  expected_sql: SELECT MEASURE(`Average Claim Severity (USD)`) AS avg_severity_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Status` = 'Open' AND `Currency Code` = 'EUR'
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Average Claim Severity (USD), dimension:Claim Status, dimension:Currency Code]
+- id: a-047
+  question: Show open claims by conveyance and claim currency.
+  expected_sql: SELECT `Conveyance`, `Currency Code`, MEASURE(`Open Claim Count`) AS open_claims FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL
+  tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Open Claim Count, dimension:Conveyance, dimension:Currency Code]
+- id: a-048
+  question: What have we got back through salvage and subrogation, in dollars?
+  expected_sql: SELECT MEASURE(`Recoveries (USD)`) AS recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags: [type:synonym, view:mv_marine_cargo_loss_ratio_claim_financials, measure:Recoveries (USD)]
