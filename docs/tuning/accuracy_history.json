@@ -15,5 +15,90 @@
       "correct": 78,
       "n": 105
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "query source with policy-grain claim flags; dims Has Open Claim, Has General Average Claim, Claim Conveyances",
+        "questions": [
+          "x-006",
+          "x-007",
+          "x-009",
+          "x-010"
+        ],
+        "step": 6,
+        "view": "mv_marine_cargo_loss_ratio_policy"
+      },
+      {
+        "change": "Client Party ID COALESCE to 'Unassigned'",
+        "questions": [
+          "b-014"
+        ],
+        "step": 5,
+        "view": "mv_marine_cargo_loss_ratio_policy"
+      },
+      {
+        "change": "comments on Average Claim Severity (USD), Recoveries (USD), view comment (claim detail vs policy totals)",
+        "questions": [
+          "a-032",
+          "a-044",
+          "x-025",
+          "x-027",
+          "x-032"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claim_financials"
+      },
+      {
+        "change": "view comments: combine per view on shared dimension with FULL OUTER JOIN and zero-fill (2026 has no claims)",
+        "questions": [
+          "x-001",
+          "x-003",
+          "x-004",
+          "x-005",
+          "x-012",
+          "x-022",
+          "x-029",
+          "x-031",
+          "x-033",
+          "x-036",
+          "x-038",
+          "x-041",
+          "x-042"
+        ],
+        "step": 1,
+        "view": "both"
+      },
+      {
+        "change": "measure Outstanding Share of Incurred Loss (fraction, percentage format)",
+        "questions": [
+          "x-015"
+        ],
+        "step": 6,
+        "view": "mv_marine_cargo_loss_ratio_claim_financials"
+      },
+      {
+        "change": "synonyms on Gross Incurred Loss All Conveyances (USD)",
+        "questions": [
+          "x-040"
+        ],
+        "step": 2,
+        "view": "mv_marine_cargo_loss_ratio_claim_financials"
+      }
+    ],
+    "eval_run_id": "01f1fa983ae114a8a036f671c8a236a3",
+    "holdout": {
+      "accuracy": 0.7586206896551724,
+      "correct": 22,
+      "n": 29
+    },
+    "iteration": 1,
+    "label": "iteration_01",
+    "started_at": "2026-12-18T04:05:15+00:00",
+    "tuning": {
+      "accuracy": 0.7714285714285715,
+      "correct": 81,
+      "n": 105
+    }
   }
 ]

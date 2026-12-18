@@ -6,7 +6,7 @@
 # data_model_summary.md: fact_claim_financial -> fact_policy_loss_ratio is fact-to-fact
 # -> no join here.
 version: 1.1
-comment: "Marine cargo claim financials by conveyance, underwriting year, client, claim status, general average population and currency: incurred, paid, outstanding and recoveries in USD and in original currency, claim counts, severity and paid-to-incurred. One row per claim and claim currency at the valuation date. USD uses the ECLIPSE rate on or before the valuation date. Original currency amounts are only shown when the query is grouped or filtered to one currency. There is no premium at claim or conveyance grain, so this view has no loss ratio."
+comment: "Marine cargo claim financials by conveyance, underwriting year, client, claim status, general average population and currency: incurred, paid, outstanding and recoveries in USD and in original currency, claim counts, severity and paid-to-incurred. One row per claim and claim currency at the valuation date. USD uses the ECLIPSE rate on or before the valuation date. Original currency amounts are only shown when the query is grouped or filtered to one currency. There is no premium at claim or conveyance grain, so this view has no loss ratio. This is the claim-detail view: average claim size or severity, recoveries, reserves, open claims, currency, conveyance and FX date questions use it. Paid, outstanding, incurred, severity and recoveries also exist in mv_marine_cargo_loss_ratio_policy as policy totals; use those only beside premium or loss ratio, or for policy conditions. To put premium or loss ratio beside a measure from this view, aggregate each view separately on the shared dimension (Underwriting Year, Client Name or Policy Number only) and combine with FULL OUTER JOIN, filling missing claim values with 0; claims exist for underwriting years 2021-2025 only, so 2026 has premium but 0 claims. Never join the two views row by row or on Client Party ID."
 
 source: ${source_catalog}.${source_schema}.fact_claim_financial
 
@@ -164,7 +164,7 @@ measures:
       abbreviation: compact
   - name: Recoveries (USD)
     expr: SUM(source.recovered_usd)
-    comment: "Booked recoveries (salvage, subrogation and other) in USD. Currently 0 on every claim."
+    comment: "Booked recoveries (salvage, subrogation and other) in USD, claim detail. Use this measure for recoveries by underwriting year, client, conveyance or currency. Currently 0 on every claim."
     synonyms:
       - salvage and subrogation
       - recovered
@@ -219,7 +219,7 @@ measures:
       - native recoveries
   - name: Average Claim Severity (USD)
     expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Claim Count`), 0)
-    comment: "Gross incurred loss in USD per distinct claim."
+    comment: "Gross incurred loss in USD per distinct claim (claim detail). Use this measure for average claim size or severity by client, conveyance, status or year."
     synonyms:
       - average claim size
       - severity
@@ -239,9 +239,25 @@ measures:
       decimal_places:
         type: exact
         places: 1
+  - name: Outstanding Share of Incurred Loss
+    expr: MEASURE(`Outstanding Claim Reserve (USD)`) / NULLIF(MEASURE(`Gross Incurred Loss (USD)`), 0)
+    comment: "Fraction 0-1 (not a percentage value; do not multiply by 100): outstanding case reserve divided by gross incurred loss, USD. The portion of incurred loss still sitting in reserves."
+    synonyms:
+      - share of incurred in reserves
+      - outstanding to incurred
+      - reserve share
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 1
   - name: Gross Incurred Loss All Conveyances (USD)
     expr: SUM(source.incurred_gross_usd)
-    comment: "Gross incurred loss in USD across every conveyance in the same query group (denominator of Conveyance Share of Incurred Loss)."
+    comment: "Gross incurred loss in USD across every conveyance in the same query group (denominator of Conveyance Share of Incurred Loss), e.g. a client's total incurred when grouped by client and conveyance. Show it beside Conveyance Share of Incurred Loss."
+    synonyms:
+      - total incurred across conveyances
+      - client total incurred
+      - incurred all conveyances
     window:
       - order: Conveyance
         range: all
