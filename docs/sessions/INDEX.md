@@ -2,6 +2,7 @@
 
 One line per session summary, newest first (written by the wave integrator).
 
+* 2026-12-18 · wave 5 · session 09 · Genie Agent Deployment & Probe · edit · pass · [2026-12-18_w5-09-agent-deployment.md](2026-12-18_w5-09-agent-deployment.md)
 * 2026-12-18 · wave 4 · session 08 · Genie Agent Curation · edit · pass · [2026-12-18_w4-08-genie-agent-curation.md](2026-12-18_w4-08-genie-agent-curation.md)
 * 2026-12-18 · wave 4 · session 07 · UC Pages Registration · edit · pass · [2026-12-18_w4-07-uc-pages.md](2026-12-18_w4-07-uc-pages.md)
 * 2026-12-18 · wave 3 · session 06 · Metric View Registration & Smoke Tests · edit · pass · [2026-12-18_w3-06-metric-view-registration-rerun.md](2026-12-18_w3-06-metric-view-registration-rerun.md)
