@@ -306,5 +306,31 @@
       "correct": 95,
       "n": 105
     }
+  },
+  {
+    "changes": [
+      {
+        "change": "claim view Client Party ID comment: never null here; check unassigned policies via Policy Number IN policy-view Client Party ID IS NULL",
+        "questions": [
+          "x-037"
+        ],
+        "step": 1,
+        "view": "mv_marine_cargo_loss_ratio_claim_financials"
+      }
+    ],
+    "eval_run_id": "01f1fab7b30419c891eb798cfcad7c99",
+    "holdout": {
+      "accuracy": 0.8275862068965517,
+      "correct": 24,
+      "n": 29
+    },
+    "iteration": 6,
+    "label": "iteration_06",
+    "started_at": "2026-12-18T07:50:31.250952+00:00",
+    "tuning": {
+      "accuracy": 0.8761904761904762,
+      "correct": 92,
+      "n": 105
+    }
   }
 ]

@@ -97,7 +97,7 @@ dimensions:
       - policy
   - name: Client Party ID
     expr: source.client_party_id
-    comment: "Local client party id of the insured (the reconciliation control key)."
+    comment: "Local client party id of the insured (the reconciliation control key). Never null in this view: every claim has a client. To check whether unassigned (nil-claim) policies appear in the claim detail, filter `Policy Number` IN the policy numbers from mv_marine_cargo_loss_ratio_policy where `Client Party ID` IS NULL; never filter `Client Party ID` IS NULL on this view."
   - name: Client Name
     expr: client.party_name
     comment: "Insured client name. Claims never reference a broker office. To show these measures beside mv_marine_cargo_loss_ratio_policy measures per client, aggregate each view in its own CTE grouped by Client Name, FULL OUTER JOIN USING the name. COALESCE to 0 only the claim counts (clients with no claims show 0 claims); leave every other value from this view NULL for them. Top N clients by a policy measure (e.g. premium): rank them in the mv_marine_cargo_loss_ratio_policy CTE with ORDER BY the measure DESC, `Client Name` ASC LIMIT N (exactly N rows; ties broken by Client Name ascending), not RANK(), then join this view's values to those N clients."
